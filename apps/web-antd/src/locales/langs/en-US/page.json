@@ -105,15 +105,20 @@
   },
   "profile": {
     "title": "Profile",
+    "tabBasic": "Basic Settings",
+    "tabSecurity": "Security Settings",
+    "tabPassword": "Change Password",
+    "tabNotice": "Notifications",
     "basic": "Basic Profile",
     "basicTip": "Update your nickname and email; the username cannot be changed",
     "userName": "Username",
     "nickName": "Nickname",
     "nickNamePlaceholder": "Please enter the nickname",
+    "roles": "Roles",
     "email": "Email",
     "emailPlaceholder": "Please enter the email",
     "emailInvalid": "Please enter a valid email",
-    "saveProfile": "Save Profile",
+    "saveProfile": "Update Basic Info",
     "updateProfileSuccess": "Profile updated successfully",
     "password": "Change Password",
     "passwordTip": "Use the new password the next time you sign in",
@@ -125,7 +130,39 @@
     "confirmPasswordPlaceholder": "Please enter the new password again",
     "passwordLengthTip": "Password must be at least 6 characters",
     "passwordMismatch": "The two passwords do not match",
-    "savePassword": "Save Password",
-    "updatePasswordSuccess": "Password changed successfully"
+    "savePassword": "Update Password",
+    "updatePasswordSuccess": "Password changed successfully",
+    "security": {
+      "accountPassword": {
+        "label": "Account Password",
+        "description": "Current password strength: Strong"
+      },
+      "phone": {
+        "label": "Security Phone",
+        "description": "No phone number bound"
+      },
+      "question": {
+        "label": "Security Question",
+        "description": "No security question set; a security question helps protect your account"
+      },
+      "mfa": {
+        "label": "MFA Device",
+        "description": "No MFA device bound; bind one for secondary confirmation"
+      }
+    },
+    "notice": {
+      "accountPassword": {
+        "label": "Account Password",
+        "description": "Messages from other users are delivered as in-app notifications"
+      },
+      "systemMessage": {
+        "label": "System Messages",
+        "description": "System messages are delivered as in-app notifications"
+      },
+      "todoTask": {
+        "label": "Todo Tasks",
+        "description": "Todo tasks are delivered as in-app notifications"
+      }
+    }
   }
 }

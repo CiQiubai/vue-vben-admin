@@ -614,6 +614,9 @@ importers:
 
   apps/web-antd:
     dependencies:
+      '@vben-core/shadcn-ui':
+        specifier: workspace:*
+        version: link:../../packages/@core/ui-kit/shadcn-ui
       '@vben-core/typings':
         specifier: workspace:*
         version: link:../../packages/@core/base/typings
