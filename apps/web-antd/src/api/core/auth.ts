@@ -22,7 +22,11 @@ export namespace AuthApi {
  * 登录
  */
 export async function loginApi(data: AuthApi.LoginParams) {
-  return requestClient.post<AuthApi.LoginResult>('/auth/login', data);
+  // 登录是匿名接口：401 表示账号或密码错误（或账号被锁定），而不是会话过期，
+  // 因此跳过「重新认证」，改由通用错误提示展示后端返回的原因。
+  return requestClient.post<AuthApi.LoginResult>('/auth/login', data, {
+    skipReAuthenticate: true,
+  });
 }
 
 /**

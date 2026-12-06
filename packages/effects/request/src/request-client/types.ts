@@ -26,6 +26,12 @@ type ExtendOptions<T = any> = {
    * - data: 解构响应的BODY数据，只返回其中的data节点数据（会检查status和code是否为成功状态）。
    */
   responseReturn?: 'body' | 'data' | 'raw';
+  /**
+   * 该请求的 401 响应是否跳过「会话过期 → 重新认证」处理。
+   * 登录、注册等匿名接口的 401 表示凭据错误或账号锁定，而不是会话过期，
+   * 应设为 true，避免误触发清空 token、登出与跳转登录页。
+   */
+  skipReAuthenticate?: boolean;
 };
 type RequestClientConfig<T = any> = AxiosRequestConfig<T> & ExtendOptions<T>;
 

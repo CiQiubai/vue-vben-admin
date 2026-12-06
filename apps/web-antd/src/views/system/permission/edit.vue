@@ -1,0 +1,113 @@
+<script lang="ts" setup>
+import { onMounted, ref } from 'vue';
+import { useRoute, useRouter } from 'vue-router';
+
+import { Page } from '@vben/common-ui';
+import { $t } from '@vben/locales';
+
+import { Alert, Button, message, Spin } from 'ant-design-vue';
+
+import { useVbenForm } from '#/adapter/form';
+import { getPermissionDetailApi, updatePermissionApi } from '#/api';
+
+import { createPermissionFormSchema } from './permission-schema';
+
+defineOptions({ name: 'SystemPermissionEdit' });
+
+const route = useRoute();
+const router = useRouter();
+
+const id = route.params.id as string;
+
+const loading = ref(true);
+const loadFailed = ref(false);
+const submitting = ref(false);
+
+const [Form, formApi] = useVbenForm({
+  commonConfig: {
+    componentProps: {
+      class: 'w-full',
+    },
+  },
+  handleSubmit: async (values) => {
+    await updatePermissionApi({
+      description: values.description,
+      expression: values.expression,
+      id,
+      name: values.name,
+    });
+    message.success($t('page.system.permission.updateSuccess'));
+    await router.push('/system/permission');
+  },
+  layout: 'vertical',
+  schema: createPermissionFormSchema('edit'),
+  showDefaultActions: false,
+});
+
+async function loadDetail() {
+  loading.value = true;
+  loadFailed.value = false;
+  try {
+    const detail = await getPermissionDetailApi(id);
+    await formApi.setValues({
+      description: detail.description,
+      expression: detail.expression,
+      name: detail.name,
+    });
+  } catch {
+    // 详情加载失败（如 id 不存在）时展示兜底提示，避免白屏
+    loadFailed.value = true;
+  } finally {
+    loading.value = false;
+  }
+}
+
+async function handleSave() {
+  submitting.value = true;
+  try {
+    await formApi.validateAndSubmit();
+  } catch {
+    // 接口错误提示由 errorMessageResponseInterceptor 统一处理
+  } finally {
+    submitting.value = false;
+  }
+}
+
+onMounted(loadDetail);
+</script>
+
+<template>
+  <Page :title="$t('page.system.permission.editTitle')">
+    <template v-if="loadFailed">
+      <Alert
+        show-icon
+        type="error"
+        :description="$t('page.system.notFound')"
+        :message="$t('page.system.loadFailed')"
+      />
+      <div class="mt-4 flex gap-2">
+        <Button @click="router.push('/system/permission')">
+          {{ $t('page.system.back') }}
+        </Button>
+      </div>
+    </template>
+    <template v-else>
+      <Spin :spinning="loading">
+        <Form />
+      </Spin>
+      <div class="mt-4 flex gap-2">
+        <Button
+          type="primary"
+          :disabled="loading"
+          :loading="submitting"
+          @click="handleSave"
+        >
+          {{ $t('page.system.save') }}
+        </Button>
+        <Button @click="router.push('/system/permission')">
+          {{ $t('page.system.back') }}
+        </Button>
+      </div>
+    </template>
+  </Page>
+</template>

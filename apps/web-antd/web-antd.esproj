@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.VisualStudio.JavaScript.Sdk/1.0.6165494">
+  <PropertyGroup>
+    <!-- esproj 与自身 package.json 同目录，Visual Studio F5 时在此目录执行启动命令。
+         必须用 pnpm：根 package.json 的 preinstall 钩子为 only-allow pnpm，npm/yarn 会被拒绝。 -->
+    <StartupCommand>pnpm run dev</StartupCommand>
+    <JavaScriptTestRoot>.\</JavaScriptTestRoot>
+    <JavaScriptTestFramework>Vitest</JavaScriptTestFramework>
+    <!-- 不参与解决方案的生产构建：避免 dotnet build Vben.slnx 触发 monorepo 构建。
+         前端生产构建仍走 pnpm build:antd。 -->
+    <ShouldRunBuildScript>false</ShouldRunBuildScript>
+    <!-- 关键：JS SDK 默认在 restore/build 阶段执行 `npm install`，而本仓库依赖是 pnpm
+         的 workspace:* 协议，npm 会报 EUNSUPPORTEDPROTOCOL 直接失败。
+         pnpm 依赖由开发者在 Vben.Web 根目录手工 `pnpm install` 准备。 -->
+    <ShouldRunNpmInstall>false</ShouldRunNpmInstall>
+    <!-- Folder where production build objects will be placed -->
+    <BuildOutputFolder>$(MSBuildProjectDirectory)\dist</BuildOutputFolder>
+  </PropertyGroup>
+</Project>

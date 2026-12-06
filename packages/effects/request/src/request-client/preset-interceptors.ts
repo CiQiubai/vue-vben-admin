@@ -64,6 +64,10 @@ export const authenticateResponseInterceptor = ({
       if (response?.status !== 401) {
         throw error;
       }
+      // 登录、注册等匿名接口的 401 是凭据错误，而不是会话过期，不触发重新认证
+      if (config?.skipReAuthenticate) {
+        throw error;
+      }
       // 判断是否启用了 refreshToken 功能
       // 如果没有启用或者已经是重试请求了，直接跳转到重新登录
       if (!enableRefreshToken || config.__isRetryRequest) {

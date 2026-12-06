@@ -3,6 +3,7 @@ import MockAdapter from 'axios-mock-adapter';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
 import {
+  authenticateResponseInterceptor,
   defaultResponseInterceptor,
   errorMessageResponseInterceptor,
 } from './preset-interceptors';
@@ -98,6 +99,50 @@ describe('requestClient', () => {
       },
       status: 200,
     });
+  });
+
+  it('should re-authenticate when a normal request returns 401', async () => {
+    let reAuthenticated = false;
+    requestClient.addResponseInterceptor(
+      authenticateResponseInterceptor({
+        client: requestClient,
+        doReAuthenticate: async () => {
+          reAuthenticated = true;
+        },
+        doRefreshToken: async () => '',
+        enableRefreshToken: false,
+        formatToken: (token) => `Bearer ${token}`,
+      }),
+    );
+    mock.onGet('/test/unauthorized').reply(401, {});
+
+    await expect(requestClient.get('/test/unauthorized')).rejects.toMatchObject(
+      { response: { status: 401 } },
+    );
+
+    expect(reAuthenticated).toBe(true);
+  });
+
+  it('should skip re-authentication for requests marked as anonymous', async () => {
+    let reAuthenticated = false;
+    requestClient.addResponseInterceptor(
+      authenticateResponseInterceptor({
+        client: requestClient,
+        doReAuthenticate: async () => {
+          reAuthenticated = true;
+        },
+        doRefreshToken: async () => '',
+        enableRefreshToken: false,
+        formatToken: (token) => `Bearer ${token}`,
+      }),
+    );
+    mock.onPost('/test/login').reply(401, { detail: '用户名或密码错误。' });
+
+    await expect(
+      requestClient.post('/test/login', {}, { skipReAuthenticate: true }),
+    ).rejects.toMatchObject({ response: { status: 401 } });
+
+    expect(reAuthenticated).toBe(false);
   });
 
   it('should successfully upload a file', async () => {

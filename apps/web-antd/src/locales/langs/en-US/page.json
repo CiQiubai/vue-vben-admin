@@ -9,5 +9,67 @@
   },
   "home": {
     "title": "Home"
+  },
+  "system": {
+    "title": "System",
+    "add": "Add",
+    "back": "Back",
+    "save": "Save",
+    "keyword": "Keyword",
+    "keywordPlaceholder": "Please enter keyword",
+    "action": "Actions",
+    "view": "View",
+    "edit": "Edit",
+    "loadFailed": "Failed to load",
+    "notFound": "Record not found",
+    "user": {
+      "title": "User Management",
+      "createTitle": "Create User",
+      "userName": "Username",
+      "userNamePlaceholder": "Please enter the username",
+      "nickName": "Nickname",
+      "nickNamePlaceholder": "Please enter the nickname",
+      "email": "Email",
+      "emailPlaceholder": "Please enter the email",
+      "emailInvalid": "Please enter a valid email",
+      "password": "Password",
+      "passwordPlaceholder": "Please enter the password",
+      "passwordLengthTip": "Password must be at least 6 characters",
+      "roles": "Roles",
+      "rolesPlaceholder": "Please select roles",
+      "createSuccess": "User created successfully",
+      "viewTitle": "View User",
+      "editTitle": "Edit User",
+      "updateSuccess": "User updated successfully",
+      "passwordKeepTip": "Leave blank to keep the current password",
+      "userNameReadonly": "Username cannot be changed"
+    },
+    "role": {
+      "title": "Role Management",
+      "createTitle": "Create Role",
+      "name": "Role Name",
+      "namePlaceholder": "Please enter the role name",
+      "permissionCount": "Permissions",
+      "permissions": "Permissions",
+      "permissionsPlaceholder": "Please select permissions",
+      "createSuccess": "Role created successfully",
+      "viewTitle": "View Role",
+      "editTitle": "Edit Role",
+      "updateSuccess": "Role updated successfully"
+    },
+    "permission": {
+      "title": "Permission Management",
+      "createTitle": "Create Permission",
+      "name": "Name",
+      "namePlaceholder": "Please enter the name",
+      "expression": "Expression",
+      "expressionPlaceholder": "Please enter the expression, e.g. sys:user:add",
+      "description": "Description",
+      "descriptionPlaceholder": "Please enter the description",
+      "createSuccess": "Permission created successfully",
+      "viewTitle": "View Permission",
+      "editTitle": "Edit Permission",
+      "updateSuccess": "Permission updated successfully"
+    }
   }
 }

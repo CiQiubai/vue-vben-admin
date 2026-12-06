@@ -13,18 +13,11 @@ defineOptions({ name: 'Login' });
 
 const authStore = useAuthStore();
 
-const MOCK_USER_OPTIONS: BasicOption[] = [
+// 账号来自后端种子数据（Vben.WebApi/Extensions/DependencyInjection/EntityFrameworkCoreExtensions.cs）
+const BACKEND_USER_OPTIONS: BasicOption[] = [
   {
-    label: 'Super',
-    value: 'vben',
-  },
-  {
-    label: 'Admin',
-    value: 'admin',
-  },
-  {
-    label: 'User',
-    value: 'jack',
+    label: '管理员',
+    value: 'Admin',
   },
 ];
 
@@ -33,7 +26,7 @@ const formSchema = computed((): VbenFormSchema[] => {
     {
       component: 'VbenSelect',
       componentProps: {
-        options: MOCK_USER_OPTIONS,
+        options: BACKEND_USER_OPTIONS,
         placeholder: $t('authentication.selectAccount'),
       },
       fieldName: 'selectAccount',
@@ -42,7 +35,7 @@ const formSchema = computed((): VbenFormSchema[] => {
         .string()
         .min(1, { message: $t('authentication.selectAccount') })
         .optional()
-        .default('vben'),
+        .default('Admin'),
     },
     {
       component: 'VbenInput',
@@ -52,7 +45,7 @@ const formSchema = computed((): VbenFormSchema[] => {
       dependencies: {
         trigger(values, form) {
           if (values.selectAccount) {
-            const findUser = MOCK_USER_OPTIONS.find(
+            const findUser = BACKEND_USER_OPTIONS.find(
               (item) => item.value === values.selectAccount,
             );
             if (findUser) {

@@ -9,5 +9,67 @@
   },
   "home": {
     "title": "首页"
+  },
+  "system": {
+    "title": "系统管理",
+    "add": "新增",
+    "back": "返回",
+    "save": "保存",
+    "keyword": "关键字",
+    "keywordPlaceholder": "请输入关键字",
+    "action": "操作",
+    "view": "查看",
+    "edit": "编辑",
+    "loadFailed": "加载失败",
+    "notFound": "记录不存在",
+    "user": {
+      "title": "用户管理",
+      "createTitle": "新增用户",
+      "userName": "用户名",
+      "userNamePlaceholder": "请输入用户名",
+      "nickName": "昵称",
+      "nickNamePlaceholder": "请输入昵称",
+      "email": "邮箱",
+      "emailPlaceholder": "请输入邮箱",
+      "emailInvalid": "请输入有效的邮箱",
+      "password": "密码",
+      "passwordPlaceholder": "请输入密码",
+      "passwordLengthTip": "密码至少 6 位",
+      "roles": "角色",
+      "rolesPlaceholder": "请选择角色",
+      "createSuccess": "新增用户成功",
+      "viewTitle": "查看用户",
+      "editTitle": "编辑用户",
+      "updateSuccess": "更新用户成功",
+      "passwordKeepTip": "留空则保持原密码不变",
+      "userNameReadonly": "用户名不可修改"
+    },
+    "role": {
+      "title": "角色管理",
+      "createTitle": "新增角色",
+      "name": "角色名",
+      "namePlaceholder": "请输入角色名",
+      "permissionCount": "权限数",
+      "permissions": "权限",
+      "permissionsPlaceholder": "请选择权限",
+      "createSuccess": "新增角色成功",
+      "viewTitle": "查看角色",
+      "editTitle": "编辑角色",
+      "updateSuccess": "更新角色成功"
+    },
+    "permission": {
+      "title": "权限管理",
+      "createTitle": "新增权限",
+      "name": "名称",
+      "namePlaceholder": "请输入名称",
+      "expression": "表达式",
+      "expressionPlaceholder": "请输入权限表达式，如 sys:user:add",
+      "description": "描述",
+      "descriptionPlaceholder": "请输入描述",
+      "createSuccess": "新增权限成功",
+      "viewTitle": "查看权限",
+      "editTitle": "编辑权限",
+      "updateSuccess": "更新权限成功"
+    }
   }
 }

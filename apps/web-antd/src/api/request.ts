@@ -72,11 +72,15 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   });
 
   // 处理返回的响应数据格式
+  // 该拦截器同时兼容两种后端：
+  // 1. Vben 约定信封 { code: 0, data, message, error }（Nitro Mock）
+  // 2. .NET（Vben.WebApi）直接返回的数据体，此时没有 code 字段
   client.addResponseInterceptor(
     defaultResponseInterceptor({
       codeField: 'code',
-      dataField: 'data',
-      successCode: 0,
+      dataField: (response) =>
+        response?.code === 0 ? response.data : response,
+      successCode: (code) => code === undefined || code === 0,
     }),
   );
 
@@ -98,8 +102,16 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
       // 当前mock接口返回的错误字段是 error 或者 message
       const responseData = error?.response?.data ?? {};
       const errorMessage = responseData?.error ?? responseData?.message ?? '';
+      // .NET（Vben.WebApi）用 ProblemDetails 承载错误，可读原因在 detail 中。
+      // 4xx 属于客户端/业务错误，直接展示后端给出的原因（如「用户名已存在。」）；
+      // 5xx 保留状态码通用文案，避免透出服务端异常细节。
+      const status = error?.response?.status;
+      const detail =
+        typeof status === 'number' && status >= 400 && status < 500
+          ? (responseData?.detail ?? '')
+          : '';
       // 如果没有错误信息，则会根据状态码进行提示
-      message.error(errorMessage || msg);
+      message.error(errorMessage || detail || msg);
     }),
   );
 
