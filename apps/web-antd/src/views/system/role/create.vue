@@ -5,7 +5,7 @@ import { useRouter } from 'vue-router';
 import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, message } from 'ant-design-vue';
+import { Button, Card, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createRoleApi } from '#/api';
@@ -20,6 +20,7 @@ const submitting = ref(false);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
+    colon: true,
     componentProps: {
       class: 'w-full',
     },
@@ -32,9 +33,10 @@ const [Form, formApi] = useVbenForm({
     message.success($t('page.system.role.createSuccess'));
     await router.push('/system/role');
   },
-  layout: 'vertical',
+  layout: 'horizontal',
   schema: createRoleFormSchema('create'),
   showDefaultActions: false,
+  wrapperClass: 'grid-cols-1 md:grid-cols-2',
 });
 
 async function handleSave() {
@@ -51,14 +53,21 @@ async function handleSave() {
 
 <template>
   <Page :title="$t('page.system.role.createTitle')">
-    <Form />
-    <div class="mt-4 flex gap-2">
-      <Button type="primary" :loading="submitting" @click="handleSave">
-        {{ $t('page.system.save') }}
-      </Button>
-      <Button @click="router.push('/system/role')">
-        {{ $t('page.system.back') }}
-      </Button>
-    </div>
+    <Card>
+      <Form>
+        <template #default>
+          <div
+            class="col-span-full flex w-full items-center justify-end gap-3 self-center pb-4"
+          >
+            <Button @click="router.push('/system/role')">
+              {{ $t('page.system.back') }}
+            </Button>
+            <Button type="primary" :loading="submitting" @click="handleSave">
+              {{ $t('page.system.save') }}
+            </Button>
+          </div>
+        </template>
+      </Form>
+    </Card>
   </Page>
 </template>

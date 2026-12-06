@@ -63,7 +63,7 @@ onMounted(loadDetail);
         </VbenDescriptionsItem>
       </VbenDescriptions>
     </Spin>
-    <div class="mt-4 flex gap-2">
+    <div class="mt-4 flex justify-end gap-3">
       <Button
         v-if="!loadFailed"
         type="primary"

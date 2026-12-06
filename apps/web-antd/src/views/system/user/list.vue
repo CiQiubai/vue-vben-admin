@@ -5,6 +5,7 @@ import type { UserListItem } from '#/api';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { Button, Tag } from 'ant-design-vue';
@@ -70,16 +71,24 @@ const [Grid] = useVbenVxeGrid<UserListItem>({
       },
     },
     rowConfig: { keyField: 'id' },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: true,
+      search: true,
+      zoom: true,
+    },
   },
 });
 </script>
 
 <template>
   <Page auto-content-height>
-    <Grid>
+    <Grid :table-title="$t('page.system.user.list')">
       <template #toolbar-tools>
         <Button type="primary" @click="router.push('/system/user/create')">
-          {{ $t('page.system.add') }}
+          <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
+          {{ $t('page.system.user.createTitle') }}
         </Button>
       </template>
       <template #roles="{ row }">

@@ -31,6 +31,7 @@ export function createPermissionFormSchema(
         rows: 3,
       },
       fieldName: 'description',
+      formItemClass: 'col-span-full',
       label: $t('page.system.permission.description'),
     },
   ];

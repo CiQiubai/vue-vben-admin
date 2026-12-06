@@ -5,6 +5,7 @@ import type { PermissionListItem } from '#/api';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
+import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { Button } from 'ant-design-vue';
@@ -65,19 +66,27 @@ const [Grid] = useVbenVxeGrid<PermissionListItem>({
       },
     },
     rowConfig: { keyField: 'id' },
+    toolbarConfig: {
+      custom: true,
+      export: false,
+      refresh: true,
+      search: true,
+      zoom: true,
+    },
   },
 });
 </script>
 
 <template>
   <Page auto-content-height>
-    <Grid>
+    <Grid :table-title="$t('page.system.permission.list')">
       <template #toolbar-tools>
         <Button
           type="primary"
           @click="router.push('/system/permission/create')"
         >
-          {{ $t('page.system.add') }}
+          <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
+          {{ $t('page.system.permission.createTitle') }}
         </Button>
       </template>
       <template #action="{ row }">

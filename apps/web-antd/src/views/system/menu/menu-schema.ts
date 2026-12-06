@@ -1,13 +1,33 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { MenuListItem } from '#/api';
+import type { MenuListItem, MenuType } from '#/api';
 
-import { $t } from '@vben/locales';
+import { $t, $te } from '@vben/locales';
 
 /** TreeSelect 需要的父级选项 */
 export interface MenuParentOption {
   children?: MenuParentOption[];
   label: string;
   value: number;
+}
+
+/**
+ * 菜单标题既可能是 i18n key，也可能是直接输入的纯文本。
+ */
+export function resolveMenuTitle(title?: string): string {
+  if (!title) {
+    return '';
+  }
+  return $te(title) ? $t(title) : title;
+}
+
+/** 表单里的类型选项，顺序与参考页的标签一致 */
+export function menuTypeOptions(): { label: string; value: MenuType }[] {
+  return [
+    { label: $t('page.system.menu.typeCatalog'), value: 'catalog' },
+    { label: $t('page.system.menu.typeMenu'), value: 'menu' },
+    { label: $t('page.system.menu.typeEmbedded'), value: 'embedded' },
+    { label: $t('page.system.menu.typeLink'), value: 'link' },
+  ];
 }
 
 /**
@@ -21,19 +41,21 @@ export function buildParentOptions(
     .filter((item) => item.id !== excludeId)
     .map((item) => ({
       children: buildParentOptions(item.children ?? [], excludeId),
-      label: item.name,
+      label: resolveMenuTitle(item.title),
       value: item.id,
     }));
 }
 
 /**
- * 表单值转后端请求体：空字符串统一转 undefined，目录节点的 component 因此为空。
+ * 表单值转后端请求体：空字符串统一转 undefined，目录不提交 component（地址即目录为空）。
  */
 export function toMenuPayload(values: Record<string, any>) {
+  const type = (values.type ?? 'menu') as MenuType;
   return {
     affixTab: Boolean(values.affixTab),
     authority: values.authority?.trim() || undefined,
-    component: values.component?.trim() || undefined,
+    component:
+      type === 'catalog' ? undefined : values.component?.trim() || undefined,
     hideInMenu: Boolean(values.hideInMenu),
     icon: values.icon?.trim() || undefined,
     keepAlive: Boolean(values.keepAlive),
@@ -44,6 +66,7 @@ export function toMenuPayload(values: Record<string, any>) {
     sort: Number(values.sort ?? 0),
     status: Boolean(values.status),
     title: String(values.title ?? '').trim(),
+    type,
   };
 }
 
@@ -51,6 +74,27 @@ export function createMenuFormSchema(
   parentOptions: MenuParentOption[],
 ): VbenFormSchema[] {
   return [
+    {
+      component: 'RadioGroup',
+      componentProps: {
+        buttonStyle: 'solid',
+        optionType: 'button',
+        options: menuTypeOptions(),
+      },
+      defaultValue: 'menu',
+      fieldName: 'type',
+      formItemClass: 'col-span-1 md:col-span-2',
+      label: $t('page.system.menu.type'),
+    },
+    {
+      component: 'Input',
+      componentProps: {
+        placeholder: $t('page.system.menu.routeNamePlaceholder'),
+      },
+      fieldName: 'name',
+      label: $t('page.system.menu.routeName'),
+      rules: 'required',
+    },
     {
       component: 'TreeSelect',
       componentProps: {
@@ -66,10 +110,10 @@ export function createMenuFormSchema(
     {
       component: 'Input',
       componentProps: {
-        placeholder: $t('page.system.menu.routeNamePlaceholder'),
+        placeholder: $t('page.system.menu.menuTitlePlaceholder'),
       },
-      fieldName: 'name',
-      label: $t('page.system.menu.routeName'),
+      fieldName: 'title',
+      label: $t('page.system.menu.menuTitle'),
       rules: 'required',
     },
     {
@@ -86,6 +130,13 @@ export function createMenuFormSchema(
       componentProps: {
         placeholder: $t('page.system.menu.componentPlaceholder'),
       },
+      dependencies: {
+        resolve: ({ values }) => ({
+          rules: values.type === 'catalog' ? undefined : 'required',
+          show: values.type !== 'catalog',
+        }),
+        triggerFields: ['type'],
+      },
       fieldName: 'component',
       label: $t('page.system.menu.component'),
     },
@@ -96,15 +147,6 @@ export function createMenuFormSchema(
       },
       fieldName: 'redirect',
       label: $t('page.system.menu.redirect'),
-    },
-    {
-      component: 'Input',
-      componentProps: {
-        placeholder: $t('page.system.menu.menuTitlePlaceholder'),
-      },
-      fieldName: 'title',
-      label: $t('page.system.menu.menuTitle'),
-      rules: 'required',
     },
     {
       component: 'IconPicker',
@@ -133,28 +175,57 @@ export function createMenuFormSchema(
       label: $t('page.system.menu.sort'),
     },
     {
-      component: 'Switch',
-      defaultValue: false,
-      fieldName: 'hideInMenu',
-      label: $t('page.system.menu.hideInMenu'),
-    },
-    {
-      component: 'Switch',
-      defaultValue: false,
-      fieldName: 'keepAlive',
-      label: $t('page.system.menu.keepAlive'),
-    },
-    {
-      component: 'Switch',
-      defaultValue: false,
-      fieldName: 'affixTab',
-      label: $t('page.system.menu.affixTab'),
-    },
-    {
-      component: 'Switch',
+      component: 'RadioGroup',
+      componentProps: {
+        buttonStyle: 'solid',
+        optionType: 'button',
+        options: [
+          { label: $t('common.enabled'), value: true },
+          { label: $t('common.disabled'), value: false },
+        ],
+      },
       defaultValue: true,
       fieldName: 'status',
       label: $t('page.system.menu.status'),
+    },
+    {
+      component: 'Divider',
+      fieldName: 'otherSettings',
+      formItemClass: 'col-span-1 md:col-span-2',
+      hideLabel: true,
+      renderComponentContent: () => ({
+        default: () => $t('page.system.menu.otherSettings'),
+      }),
+    },
+    {
+      component: 'Checkbox',
+      defaultValue: false,
+      fieldName: 'keepAlive',
+      formItemClass: 'pl-[100px]',
+      hideLabel: true,
+      renderComponentContent: () => ({
+        default: () => $t('page.system.menu.keepAlive'),
+      }),
+    },
+    {
+      component: 'Checkbox',
+      defaultValue: false,
+      fieldName: 'affixTab',
+      formItemClass: 'pl-[100px]',
+      hideLabel: true,
+      renderComponentContent: () => ({
+        default: () => $t('page.system.menu.affixTab'),
+      }),
+    },
+    {
+      component: 'Checkbox',
+      defaultValue: false,
+      fieldName: 'hideInMenu',
+      formItemClass: 'pl-[100px]',
+      hideLabel: true,
+      renderComponentContent: () => ({
+        default: () => $t('page.system.menu.hideInMenu'),
+      }),
     },
   ];
 }

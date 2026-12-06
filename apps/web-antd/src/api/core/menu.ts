@@ -2,6 +2,9 @@ import type { RouteRecordStringComponent } from '@vben/types';
 
 import { requestClient } from '#/api/request';
 
+/** 菜单类型：目录、菜单、内嵌、外链 */
+export type MenuType = 'catalog' | 'embedded' | 'link' | 'menu';
+
 /** 菜单管理树的节点，字段与后端 Menu 实体一致 */
 export interface MenuListItem {
   affixTab: boolean;
@@ -19,6 +22,7 @@ export interface MenuListItem {
   sort: number;
   status: boolean;
   title: string;
+  type: MenuType;
 }
 
 /** 菜单详情 */
@@ -39,6 +43,7 @@ export interface MenuCreateParams {
   sort: number;
   status: boolean;
   title: string;
+  type: MenuType;
 }
 
 /** 编辑菜单参数 */
