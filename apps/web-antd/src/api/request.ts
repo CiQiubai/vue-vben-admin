@@ -80,9 +80,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   });
 
   // 处理返回的响应数据格式
-  // 该拦截器同时兼容两种后端：
-  // 1. Vben 约定信封 { code: 0, data, message, error }（Nitro Mock）
-  // 2. .NET（Vben.WebApi）直接返回的数据体，此时没有 code 字段
+  // 兼容 Vben 约定的 { code: 0, data } 信封与 .NET（Vben.WebApi）直接返回的数据体
   client.addResponseInterceptor(
     defaultResponseInterceptor({
       codeField: 'code',
@@ -107,7 +105,7 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   client.addResponseInterceptor(
     errorMessageResponseInterceptor((msg: string, error) => {
       // 这里可以根据业务进行定制,你可以拿到 error 内的信息进行定制化处理，根据不同的 code 做不同的提示，而不是直接使用 message.error 提示 msg
-      // 当前mock接口返回的错误字段是 error 或者 message
+      // 兼容返回体中的 error 或 message 字段
       const responseData = error?.response?.data ?? {};
       const errorMessage = responseData?.error ?? responseData?.message ?? '';
       // .NET（Vben.WebApi）用 ProblemDetails 承载错误，可读原因在 detail 中。

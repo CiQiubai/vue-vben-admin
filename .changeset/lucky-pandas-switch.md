@@ -2,7 +2,6 @@
 '@vben/oxlint-config': minor
 '@vben/eslint-config': patch
 '@vben/oxfmt-config': patch
-'@vben/backend-mock': patch
 '@vben/request': patch
 '@vben/vite-config': patch
 ---
