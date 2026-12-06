@@ -7,13 +7,20 @@ export namespace AuthApi {
     username?: string;
   }
 
-  /** 登录接口返回值 */
-  export interface LoginResult {
+  /** ASP.NET Core Identity 的访问令牌响应 */
+  export interface AccessTokenResponse {
     accessToken: string;
+    expiresIn: number;
+    refreshToken: string;
+    tokenType: string;
   }
 
+  /** 登录接口返回值 */
+  export type LoginResult = AccessTokenResponse;
+
+  /** baseRequestClient 以 raw 方式返回，刷新接口拿到的是 AxiosResponse 结构 */
   export interface RefreshTokenResult {
-    data: string;
+    data: AccessTokenResponse;
     status: number;
   }
 }
@@ -31,15 +38,14 @@ export async function loginApi(data: AuthApi.LoginParams) {
 
 /**
  * 刷新accessToken
+ *
+ * ASP.NET Core Identity 的 /auth/refresh 要求请求体携带 refreshToken，
+ * 并返回新的 accessToken + refreshToken（刷新令牌会轮换）。
  */
-export async function refreshTokenApi() {
-  return baseRequestClient.post<AuthApi.RefreshTokenResult>(
-    '/auth/refresh',
-    undefined,
-    {
-      withCredentials: true,
-    },
-  );
+export async function refreshTokenApi(refreshToken: string) {
+  return baseRequestClient.post<AuthApi.RefreshTokenResult>('/auth/refresh', {
+    refreshToken,
+  });
 }
 
 /**

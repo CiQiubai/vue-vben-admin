@@ -69,6 +69,38 @@ const routes: RouteRecordRaw[] = [
         path: '/system/permission/create',
       },
       {
+        component: () => import('#/views/system/menu/list.vue'),
+        meta: {
+          icon: 'lucide:list-tree',
+          order: 7,
+          title: $t('page.system.menu.title'),
+        },
+        name: 'SystemMenu',
+        path: '/system/menu',
+      },
+      {
+        component: () => import('#/views/system/menu/create.vue'),
+        meta: {
+          hideInMenu: true,
+          icon: 'lucide:list-plus',
+          order: 13,
+          title: $t('page.system.menu.createTitle'),
+        },
+        name: 'SystemMenuCreate',
+        path: '/system/menu/create',
+      },
+      {
+        component: () => import('#/views/system/menu/edit.vue'),
+        meta: {
+          hideInMenu: true,
+          icon: 'lucide:pencil',
+          order: 14,
+          title: $t('page.system.menu.editTitle'),
+        },
+        name: 'SystemMenuEdit',
+        path: '/system/menu/edit/:id',
+      },
+      {
         component: () => import('#/views/system/user/view.vue'),
         meta: {
           hideInMenu: true,

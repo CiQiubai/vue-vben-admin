@@ -51,10 +51,16 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
    */
   async function doRefreshToken() {
     const accessStore = useAccessStore();
-    const resp = await refreshTokenApi();
-    const newToken = resp.data;
-    accessStore.setAccessToken(newToken);
-    return newToken;
+    const refreshToken = accessStore.refreshToken;
+    if (!refreshToken) {
+      throw new Error('Refresh token is missing.');
+    }
+
+    const resp = await refreshTokenApi(refreshToken);
+    const { accessToken, refreshToken: nextRefreshToken } = resp.data;
+    accessStore.setAccessToken(accessToken);
+    accessStore.setRefreshToken(nextRefreshToken || refreshToken);
+    return accessToken;
   }
 
   function formatToken(token: null | string) {

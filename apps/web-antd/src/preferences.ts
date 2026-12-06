@@ -19,7 +19,11 @@ interface WebAntdPreferencesExtension {
 export const overridesPreferences = defineOverridesPreferences({
   // overrides
   app: {
+    // 菜单与路由由后端 /api/menu/all 驱动；切回 'frontend' 可回退到静态路由。
+    accessMode: 'backend',
     defaultHomePath: '/home',
+    // 401 时使用 refreshToken 自动续期。
+    enableRefreshToken: true,
     name: import.meta.env.VITE_APP_TITLE,
   },
   copyright: appCopyrightPreferences,

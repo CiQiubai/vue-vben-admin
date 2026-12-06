@@ -31,10 +31,31 @@ export interface UserDetail {
 
 export interface UserUpdateParams {
   email: string;
-  id: number | string;
+  id: number;
   nickName?: string;
   password?: string;
   roleIds: number[];
+}
+
+/** 当前登录用户的资料 */
+export interface UserProfile {
+  email?: string;
+  id: number;
+  nickName?: string;
+  roles: string[];
+  userName: string;
+}
+
+/** 修改当前用户资料参数 */
+export interface ProfileUpdateParams {
+  email: string;
+  nickName?: string;
+}
+
+/** 修改密码参数 */
+export interface ChangePasswordParams {
+  newPassword: string;
+  oldPassword: string;
 }
 
 /**
@@ -56,6 +77,27 @@ export async function getUserDetailApi(id: number | string) {
  */
 export async function getUserInfoApi() {
   return requestClient.get<UserInfo>('/user/info');
+}
+
+/**
+ * 获取当前登录用户的资料（从数据库读取，改完昵称可立即读回）
+ */
+export async function getProfileApi() {
+  return requestClient.get<UserProfile>('/user/profile');
+}
+
+/**
+ * 修改当前登录用户的资料
+ */
+export async function updateProfileApi(data: ProfileUpdateParams) {
+  return requestClient.put<UserProfile>('/user/profile', data);
+}
+
+/**
+ * 修改当前登录用户的密码
+ */
+export async function changePasswordApi(data: ChangePasswordParams) {
+  return requestClient.put('/user/password', data);
 }
 
 /**

@@ -26,7 +26,7 @@ export interface RoleDetail {
 }
 
 export interface RoleUpdateParams {
-  id: number | string;
+  id: number;
   name: string;
   permissionIds: number[];
 }

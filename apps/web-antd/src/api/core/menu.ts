@@ -2,9 +2,88 @@ import type { RouteRecordStringComponent } from '@vben/types';
 
 import { requestClient } from '#/api/request';
 
+/** 菜单管理树的节点，字段与后端 Menu 实体一致 */
+export interface MenuListItem {
+  affixTab: boolean;
+  authority?: string;
+  children: MenuListItem[];
+  component?: string;
+  hideInMenu: boolean;
+  icon?: string;
+  id: number;
+  keepAlive: boolean;
+  name: string;
+  parentId?: number;
+  path: string;
+  redirect?: string;
+  sort: number;
+  status: boolean;
+  title: string;
+}
+
+/** 菜单详情 */
+export type MenuDetail = Omit<MenuListItem, 'children'>;
+
+/** 新增菜单参数 */
+export interface MenuCreateParams {
+  affixTab: boolean;
+  authority?: string;
+  component?: string;
+  hideInMenu: boolean;
+  icon?: string;
+  keepAlive: boolean;
+  name: string;
+  parentId?: number;
+  path: string;
+  redirect?: string;
+  sort: number;
+  status: boolean;
+  title: string;
+}
+
+/** 编辑菜单参数 */
+export interface MenuUpdateParams extends MenuCreateParams {
+  id: number;
+}
+
 /**
  * 获取用户所有菜单
  */
 export async function getAllMenusApi() {
   return requestClient.get<RouteRecordStringComponent[]>('/menu/all');
+}
+
+/**
+ * 获取全部菜单树（含停用），供菜单管理页使用
+ */
+export async function getMenuListApi() {
+  return requestClient.get<MenuListItem[]>('/menu/list');
+}
+
+/**
+ * 获取菜单详情
+ */
+export async function getMenuDetailApi(id: number | string) {
+  return requestClient.get<MenuDetail>(`/menu/${id}`);
+}
+
+/**
+ * 新增菜单
+ */
+export async function createMenuApi(data: MenuCreateParams) {
+  return requestClient.post('/menu/add', data);
+}
+
+/**
+ * 编辑菜单
+ */
+export async function updateMenuApi(data: MenuUpdateParams) {
+  return requestClient.put('/menu/update', data);
+}
+
+/**
+ * 删除菜单
+ */
+export async function deleteMenuApi(id: number | string) {
+  return requestClient.delete(`/menu/${id}`);
 }

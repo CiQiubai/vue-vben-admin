@@ -31,7 +31,7 @@ export interface PermissionDetail {
 export interface PermissionUpdateParams {
   description?: string;
   expression: string;
-  id: number | string;
+  id: number;
   name: string;
 }
 
