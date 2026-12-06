@@ -5,10 +5,22 @@ import { requestClient } from '#/api/request';
 /** 菜单类型：目录、菜单、内嵌、外链 */
 export type MenuType = 'catalog' | 'embedded' | 'link' | 'menu';
 
+/** 菜单授权的角色 */
+export interface MenuRoleItem {
+  id: number;
+  name: string;
+}
+
+/** 菜单授权的权限 */
+export interface MenuPermissionItem {
+  expression: string;
+  id: number;
+  name: string;
+}
+
 /** 菜单管理树的节点，字段与后端 Menu 实体一致 */
 export interface MenuListItem {
   affixTab: boolean;
-  authority?: string;
   children: MenuListItem[];
   component?: string;
   hideInMenu: boolean;
@@ -18,7 +30,9 @@ export interface MenuListItem {
   name: string;
   parentId?: number;
   path: string;
+  permissions: MenuPermissionItem[];
   redirect?: string;
+  roles: MenuRoleItem[];
   sort: number;
   status: boolean;
   title: string;
@@ -31,7 +45,6 @@ export type MenuDetail = Omit<MenuListItem, 'children'>;
 /** 新增菜单参数 */
 export interface MenuCreateParams {
   affixTab: boolean;
-  authority?: string;
   component?: string;
   hideInMenu: boolean;
   icon?: string;
@@ -39,7 +52,9 @@ export interface MenuCreateParams {
   name: string;
   parentId?: number;
   path: string;
+  permissionIds: number[];
   redirect?: string;
+  roleIds: number[];
   sort: number;
   status: boolean;
   title: string;

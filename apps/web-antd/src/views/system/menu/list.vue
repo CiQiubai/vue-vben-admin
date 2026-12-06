@@ -44,10 +44,18 @@ const [Grid, gridApi] = useVbenVxeGrid<MenuListItem>({
         width: 100,
       },
       {
-        align: 'center',
-        field: 'authority',
-        title: $t('page.system.menu.authority'),
-        width: 200,
+        align: 'left',
+        field: 'roles',
+        slots: { default: 'roles' },
+        title: $t('page.system.menu.roles'),
+        width: 160,
+      },
+      {
+        align: 'left',
+        field: 'permissions',
+        slots: { default: 'permissions' },
+        title: $t('page.system.menu.permissions'),
+        width: 240,
       },
       {
         align: 'left',
@@ -134,6 +142,16 @@ function handleDelete(row: MenuListItem) {
       <template #type="{ row }">
         <Tag :color="menuTypeMeta[row.type]?.color">
           {{ menuTypeMeta[row.type]?.label }}
+        </Tag>
+      </template>
+      <template #roles="{ row }">
+        <Tag v-for="role in row.roles" :key="role.id" color="blue">
+          {{ role.name }}
+        </Tag>
+      </template>
+      <template #permissions="{ row }">
+        <Tag v-for="permission in row.permissions" :key="permission.id">
+          {{ permission.expression || permission.name }}
         </Tag>
       </template>
       <template #status="{ row }">

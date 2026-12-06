@@ -86,7 +86,11 @@ const [Grid] = useVbenVxeGrid<UserListItem>({
   <Page auto-content-height>
     <Grid :table-title="$t('page.system.user.list')">
       <template #toolbar-tools>
-        <Button type="primary" @click="router.push('/system/user/create')">
+        <Button
+          v-access:code="'sys:user:add'"
+          type="primary"
+          @click="router.push('/system/user/create')"
+        >
           <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
           {{ $t('page.system.user.createTitle') }}
         </Button>
@@ -105,6 +109,7 @@ const [Grid] = useVbenVxeGrid<UserListItem>({
           {{ $t('page.system.view') }}
         </Button>
         <Button
+          v-access:code="'sys:user:edit'"
           size="small"
           type="link"
           @click="router.push(`/system/user/edit/${row.id}`)"

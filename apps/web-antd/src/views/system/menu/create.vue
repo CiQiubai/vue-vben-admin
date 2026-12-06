@@ -8,12 +8,19 @@ import { $t } from '@vben/locales';
 import { Button, Card, message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import { createMenuApi, getMenuListApi } from '#/api';
+import {
+  createMenuApi,
+  getAllPermissionsApi,
+  getAllRolesApi,
+  getMenuListApi,
+} from '#/api';
 
 import {
   buildParentOptions,
   createMenuFormSchema,
   toMenuPayload,
+  toPermissionOptions,
+  toRoleOptions,
 } from './menu-schema';
 
 defineOptions({ name: 'SystemMenuCreate' });
@@ -41,12 +48,25 @@ const [Form, formApi] = useVbenForm({
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
 });
 
-async function loadParentOptions() {
-  const menus = await getMenuListApi();
+async function loadOptions() {
+  const [menus, roles, permissions] = await Promise.all([
+    getMenuListApi(),
+    getAllRolesApi(),
+    getAllPermissionsApi(),
+  ]);
+
   await formApi.updateSchema([
     {
       componentProps: { treeData: buildParentOptions(menus) },
       fieldName: 'parentId',
+    },
+    {
+      componentProps: { options: toRoleOptions(roles) },
+      fieldName: 'roleIds',
+    },
+    {
+      componentProps: { options: toPermissionOptions(permissions) },
+      fieldName: 'permissionIds',
     },
   ]);
 
@@ -68,7 +88,7 @@ async function handleSave() {
   }
 }
 
-onMounted(loadParentOptions);
+onMounted(loadOptions);
 </script>
 
 <template>

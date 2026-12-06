@@ -1,5 +1,11 @@
 import type { VbenFormSchema } from '#/adapter/form';
-import type { MenuListItem, MenuType } from '#/api';
+import type {
+  MenuDetail,
+  MenuListItem,
+  MenuPermissionItem,
+  MenuRoleItem,
+  MenuType,
+} from '#/api';
 
 import { $t, $te } from '@vben/locales';
 
@@ -18,6 +24,27 @@ export function resolveMenuTitle(title?: string): string {
     return '';
   }
   return $te(title) ? $t(title) : title;
+}
+
+/** 角色多选选项 */
+export function toRoleOptions(
+  roles: Array<{ id: number | string; name: string }>,
+) {
+  return roles.map((role) => ({ label: role.name, value: Number(role.id) }));
+}
+
+/** 权限多选选项，显示名称与表达式 */
+export function toPermissionOptions(
+  permissions: Array<{
+    expression: string;
+    id: number | string;
+    name: string;
+  }>,
+) {
+  return permissions.map((permission) => ({
+    label: `${permission.name} (${permission.expression})`,
+    value: Number(permission.id),
+  }));
 }
 
 /** 表单里的类型选项，顺序与参考页的标签一致 */
@@ -47,13 +74,38 @@ export function buildParentOptions(
 }
 
 /**
+ * 把多选值规整成正整数 id 数组，去重并剔除无效值。
+ */
+export function toIdArray(value: unknown): number[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  return [
+    ...new Set(
+      value.map(Number).filter((id) => Number.isInteger(id) && id > 0),
+    ),
+  ];
+}
+
+/**
+ * 详情转表单值：把 roles / permissions 还原成多选需要的 id 数组。
+ */
+export function toMenuFormValues(detail: MenuDetail): Record<string, any> {
+  return {
+    ...detail,
+    permissionIds: detail.permissions?.map((item) => item.id) ?? [],
+    roleIds: detail.roles?.map((item) => item.id) ?? [],
+  };
+}
+
+/**
  * 表单值转后端请求体：空字符串统一转 undefined，目录不提交 component（地址即目录为空）。
  */
 export function toMenuPayload(values: Record<string, any>) {
   const type = (values.type ?? 'menu') as MenuType;
   return {
     affixTab: Boolean(values.affixTab),
-    authority: values.authority?.trim() || undefined,
     component:
       type === 'catalog' ? undefined : values.component?.trim() || undefined,
     hideInMenu: Boolean(values.hideInMenu),
@@ -62,7 +114,9 @@ export function toMenuPayload(values: Record<string, any>) {
     name: String(values.name ?? '').trim(),
     parentId: values.parentId ?? undefined,
     path: String(values.path ?? '').trim(),
+    permissionIds: toIdArray(values.permissionIds),
     redirect: values.redirect?.trim() || undefined,
+    roleIds: toIdArray(values.roleIds),
     sort: Number(values.sort ?? 0),
     status: Boolean(values.status),
     title: String(values.title ?? '').trim(),
@@ -72,6 +126,8 @@ export function toMenuPayload(values: Record<string, any>) {
 
 export function createMenuFormSchema(
   parentOptions: MenuParentOption[],
+  roleOptions: MenuRoleItem[] = [],
+  permissionOptions: MenuPermissionItem[] = [],
 ): VbenFormSchema[] {
   return [
     {
@@ -157,12 +213,30 @@ export function createMenuFormSchema(
       label: $t('page.system.menu.icon'),
     },
     {
-      component: 'Input',
+      component: 'Select',
       componentProps: {
-        placeholder: $t('page.system.menu.authorityPlaceholder'),
+        allowClear: true,
+        mode: 'multiple',
+        optionFilterProp: 'label',
+        options: toRoleOptions(roleOptions),
+        placeholder: $t('page.system.menu.rolesPlaceholder'),
+        showSearch: true,
       },
-      fieldName: 'authority',
-      label: $t('page.system.menu.authority'),
+      fieldName: 'roleIds',
+      label: $t('page.system.menu.roles'),
+    },
+    {
+      component: 'Select',
+      componentProps: {
+        allowClear: true,
+        mode: 'multiple',
+        optionFilterProp: 'label',
+        options: toPermissionOptions(permissionOptions),
+        placeholder: $t('page.system.menu.permissionsPlaceholder'),
+        showSearch: true,
+      },
+      fieldName: 'permissionIds',
+      label: $t('page.system.menu.permissions'),
     },
     {
       component: 'InputNumber',

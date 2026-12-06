@@ -77,7 +77,11 @@ const [Grid] = useVbenVxeGrid<RoleListItem>({
   <Page auto-content-height>
     <Grid :table-title="$t('page.system.role.list')">
       <template #toolbar-tools>
-        <Button type="primary" @click="router.push('/system/role/create')">
+        <Button
+          v-access:code="'sys:role:add'"
+          type="primary"
+          @click="router.push('/system/role/create')"
+        >
           <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
           {{ $t('page.system.role.createTitle') }}
         </Button>
@@ -91,6 +95,7 @@ const [Grid] = useVbenVxeGrid<RoleListItem>({
           {{ $t('page.system.view') }}
         </Button>
         <Button
+          v-access:code="'sys:role:edit'"
           size="small"
           type="link"
           @click="router.push(`/system/role/edit/${row.id}`)"

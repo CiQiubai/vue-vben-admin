@@ -71,6 +71,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: () => import('#/views/system/menu/list.vue'),
         meta: {
+          authority: ['Administrator'],
           icon: 'lucide:list-tree',
           order: 7,
           title: $t('page.system.menu.title'),
@@ -81,6 +82,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: () => import('#/views/system/menu/create.vue'),
         meta: {
+          authority: ['Administrator'],
           hideInMenu: true,
           icon: 'lucide:list-plus',
           order: 13,
@@ -92,6 +94,7 @@ const routes: RouteRecordRaw[] = [
       {
         component: () => import('#/views/system/menu/edit.vue'),
         meta: {
+          authority: ['Administrator'],
           hideInMenu: true,
           icon: 'lucide:pencil',
           order: 14,

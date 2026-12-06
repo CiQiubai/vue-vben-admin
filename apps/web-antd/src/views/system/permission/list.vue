@@ -82,6 +82,7 @@ const [Grid] = useVbenVxeGrid<PermissionListItem>({
     <Grid :table-title="$t('page.system.permission.list')">
       <template #toolbar-tools>
         <Button
+          v-access:code="'sys:permission:add'"
           type="primary"
           @click="router.push('/system/permission/create')"
         >
@@ -98,6 +99,7 @@ const [Grid] = useVbenVxeGrid<PermissionListItem>({
           {{ $t('page.system.view') }}
         </Button>
         <Button
+          v-access:code="'sys:permission:edit'"
           size="small"
           type="link"
           @click="router.push(`/system/permission/edit/${row.id}`)"
