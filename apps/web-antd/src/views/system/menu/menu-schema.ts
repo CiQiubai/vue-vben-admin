@@ -1,13 +1,23 @@
 import type { VbenFormSchema } from '#/adapter/form';
 import type {
   MenuDetail,
+  MenuLanguageItem,
   MenuListItem,
   MenuPermissionItem,
   MenuRoleItem,
   MenuType,
 } from '#/api';
 
-import { $t, $te } from '@vben/locales';
+import { $t, $te, i18n } from '@vben/locales';
+
+import {
+  languageOptions,
+  normalizeLanguage,
+  resolveLanguageText,
+  SYSTEM_LANGUAGES,
+} from '../language';
+
+export { normalizeLanguage };
 
 /** TreeSelect 需要的父级选项 */
 export interface MenuParentOption {
@@ -17,9 +27,34 @@ export interface MenuParentOption {
 }
 
 /**
- * 菜单标题既可能是 i18n key，也可能是直接输入的纯文本。
+ * 支持的多语言标记，需与后端 SupportedLanguages 保持一致。
  */
-export function resolveMenuTitle(title?: string): string {
+export const MENU_LANGUAGES = SYSTEM_LANGUAGES;
+
+/** 语言下拉选项，语言名用其母语书写，便于任何界面语言下识别 */
+export function menuLanguageOptions(): { label: string; value: string }[] {
+  return languageOptions();
+}
+
+/**
+ * 菜单标题为纯文本；命中当前语言的多语言文案时优先展示该文案。
+ * 兼容历史数据：标题仍是 i18n key 时按前端语言翻译。
+ */
+export function resolveMenuTitle(
+  title?: string,
+  multilinguals?: MenuLanguageItem[],
+): string {
+  const language = normalizeLanguage(i18n.global.locale.value);
+  if (language) {
+    const hit = multilinguals?.find(
+      (item) =>
+        normalizeLanguage(item.language) === language && item.name?.trim(),
+    );
+    if (hit) {
+      return hit.name;
+    }
+  }
+
   if (!title) {
     return '';
   }
@@ -38,11 +73,20 @@ export function toPermissionOptions(
   permissions: Array<{
     expression: string;
     id: number | string;
+    multilinguals?: Array<{
+      description?: string;
+      language: string;
+      name: string;
+    }>;
     name: string;
   }>,
 ) {
   return permissions.map((permission) => ({
-    label: `${permission.name} (${permission.expression})`,
+    label: `${resolveLanguageText(
+      permission.name,
+      permission.multilinguals,
+      'name',
+    )} (${permission.expression})`,
     value: Number(permission.id),
   }));
 }
@@ -68,7 +112,7 @@ export function buildParentOptions(
     .filter((item) => item.id !== excludeId)
     .map((item) => ({
       children: buildParentOptions(item.children ?? [], excludeId),
-      label: resolveMenuTitle(item.title),
+      label: resolveMenuTitle(item.title, item.multilinguals),
       value: item.id,
     }));
 }
@@ -89,11 +133,35 @@ export function toIdArray(value: unknown): number[] {
 }
 
 /**
+ * 规整多语言标题：剔除空行、去空白，同一语言只保留第一条。
+ */
+export function toLanguageItems(value: unknown): MenuLanguageItem[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const items: MenuLanguageItem[] = [];
+  for (const row of value) {
+    const language = normalizeLanguage(row?.language);
+    const name = typeof row?.name === 'string' ? row.name.trim() : '';
+    if (!language || !name || seen.has(language)) {
+      continue;
+    }
+    seen.add(language);
+    items.push({ language, name });
+  }
+
+  return items;
+}
+
+/**
  * 详情转表单值：把 roles / permissions 还原成多选需要的 id 数组。
  */
 export function toMenuFormValues(detail: MenuDetail): Record<string, any> {
   return {
     ...detail,
+    multilinguals: detail.multilinguals ?? [],
     permissionIds: detail.permissions?.map((item) => item.id) ?? [],
     roleIds: detail.roles?.map((item) => item.id) ?? [],
   };
@@ -111,6 +179,7 @@ export function toMenuPayload(values: Record<string, any>) {
     hideInMenu: Boolean(values.hideInMenu),
     icon: values.icon?.trim() || undefined,
     keepAlive: Boolean(values.keepAlive),
+    multilinguals: toLanguageItems(values.multilinguals),
     name: String(values.name ?? '').trim(),
     parentId: values.parentId ?? undefined,
     path: String(values.path ?? '').trim(),
@@ -171,6 +240,40 @@ export function createMenuFormSchema(
       fieldName: 'title',
       label: $t('page.system.menu.menuTitle'),
       rules: 'required',
+    },
+    {
+      arrayProps: {
+        addButtonText: $t('page.system.menu.addLanguage'),
+        emptyText: $t('page.system.menu.noLanguage'),
+      },
+      children: [
+        {
+          colWidth: '180px',
+          component: 'Select',
+          componentProps: {
+            options: menuLanguageOptions(),
+            placeholder: $t('page.system.menu.languagePlaceholder'),
+          },
+          fieldName: 'language',
+          label: $t('page.system.menu.language'),
+          rules: 'selectRequired',
+        },
+        {
+          component: 'Input',
+          componentProps: {
+            placeholder: $t('page.system.menu.languageNamePlaceholder'),
+          },
+          fieldName: 'name',
+          label: $t('page.system.menu.languageName'),
+          rules: 'required',
+        },
+      ],
+      defaultValue: [],
+      fieldName: 'multilinguals',
+      formItemClass: 'col-span-1 md:col-span-2',
+      help: $t('page.system.menu.multilingualHelp'),
+      label: $t('page.system.menu.multilingualTitle'),
+      type: 'array',
     },
     {
       component: 'Input',

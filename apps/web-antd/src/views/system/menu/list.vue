@@ -105,7 +105,7 @@ function handleDelete(row: MenuListItem) {
   Modal.confirm({
     cancelText: $t('common.cancel'),
     content: $t('page.system.menu.deleteConfirm', [
-      resolveMenuTitle(row.title),
+      resolveMenuTitle(row.title, row.multilinguals),
     ]),
     okText: $t('common.confirm'),
     onOk: async () => {
@@ -136,7 +136,9 @@ function handleDelete(row: MenuListItem) {
           <div class="size-5 shrink-0">
             <IconifyIcon v-if="row.icon" :icon="row.icon" class="size-full" />
           </div>
-          <span class="flex-auto">{{ resolveMenuTitle(row.title) }}</span>
+          <span class="flex-auto">{{
+            resolveMenuTitle(row.title, row.multilinguals)
+          }}</span>
         </div>
       </template>
       <template #type="{ row }">

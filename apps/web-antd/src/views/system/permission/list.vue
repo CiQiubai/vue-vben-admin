@@ -13,6 +13,8 @@ import { Button } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getPermissionListApi } from '#/api';
 
+import { resolvePermissionText } from './permission-schema';
+
 defineOptions({ name: 'SystemPermissionList' });
 
 const router = useRouter();
@@ -34,6 +36,9 @@ const [Grid] = useVbenVxeGrid<PermissionListItem>({
     columns: [
       {
         field: 'name',
+        formatter: ({ row }: { row: PermissionListItem }) =>
+          resolvePermissionText(row.name, row.description, row.multilinguals)
+            .name,
         title: $t('page.system.permission.name'),
       },
       {
@@ -42,6 +47,9 @@ const [Grid] = useVbenVxeGrid<PermissionListItem>({
       },
       {
         field: 'description',
+        formatter: ({ row }: { row: PermissionListItem }) =>
+          resolvePermissionText(row.name, row.description, row.multilinguals)
+            .description,
         title: $t('page.system.permission.description'),
       },
       {

@@ -4,6 +4,23 @@ import { $t } from '@vben/locales';
 
 import { getAllPermissionsApi } from '#/api';
 
+import { resolveLanguageText } from '../language';
+
+/**
+ * 权限下拉数据：名称按当前界面语言解析，未命中时回退到基础名称。
+ */
+async function loadPermissionOptions() {
+  const permissions = await getAllPermissionsApi();
+  return permissions.map((permission) => ({
+    ...permission,
+    name: resolveLanguageText(
+      permission.name,
+      permission.multilinguals,
+      'name',
+    ),
+  }));
+}
+
 export function createRoleFormSchema(
   _mode: 'create' | 'edit',
 ): VbenFormSchema[] {
@@ -20,7 +37,7 @@ export function createRoleFormSchema(
     {
       component: 'ApiSelect',
       componentProps: {
-        api: getAllPermissionsApi,
+        api: loadPermissionOptions,
         labelField: 'name',
         mode: 'multiple',
         numberToString: false,

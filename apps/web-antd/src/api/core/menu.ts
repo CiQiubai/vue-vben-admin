@@ -18,6 +18,14 @@ export interface MenuPermissionItem {
   name: string;
 }
 
+/** 菜单的多语言标题 */
+export interface MenuLanguageItem {
+  /** 语言标记，如 zh-CN、en-US */
+  language: string;
+  /** 该语言下的菜单标题 */
+  name: string;
+}
+
 /** 菜单管理树的节点，字段与后端 Menu 实体一致 */
 export interface MenuListItem {
   affixTab: boolean;
@@ -27,6 +35,7 @@ export interface MenuListItem {
   icon?: string;
   id: number;
   keepAlive: boolean;
+  multilinguals: MenuLanguageItem[];
   name: string;
   parentId?: number;
   path: string;
@@ -49,6 +58,7 @@ export interface MenuCreateParams {
   hideInMenu: boolean;
   icon?: string;
   keepAlive: boolean;
+  multilinguals?: MenuLanguageItem[];
   name: string;
   parentId?: number;
   path: string;

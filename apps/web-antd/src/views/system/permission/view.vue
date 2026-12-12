@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { PermissionDetail } from '#/api';
 
-import { onMounted, ref } from 'vue';
+import { computed, onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
 import { Page, VbenDescriptions, VbenDescriptionsItem } from '@vben/common-ui';
@@ -10,6 +10,8 @@ import { $t } from '@vben/locales';
 import { Alert, Button, Spin } from 'ant-design-vue';
 
 import { getPermissionDetailApi } from '#/api';
+
+import { resolvePermissionText } from './permission-schema';
 
 defineOptions({ name: 'SystemPermissionView' });
 
@@ -21,6 +23,14 @@ const id = route.params.id as string;
 const loading = ref(true);
 const loadFailed = ref(false);
 const detail = ref<null | PermissionDetail>(null);
+
+const localized = computed(() =>
+  resolvePermissionText(
+    detail.value?.name,
+    detail.value?.description,
+    detail.value?.multilinguals,
+  ),
+);
 
 async function loadDetail() {
   loading.value = true;
@@ -50,7 +60,7 @@ onMounted(loadDetail);
     <Spin v-else :spinning="loading">
       <VbenDescriptions bordered :column="2">
         <VbenDescriptionsItem :label="$t('page.system.permission.name')">
-          {{ detail?.name }}
+          {{ localized.name }}
         </VbenDescriptionsItem>
         <VbenDescriptionsItem :label="$t('page.system.permission.expression')">
           {{ detail?.expression }}
@@ -59,7 +69,7 @@ onMounted(loadDetail);
           :label="$t('page.system.permission.description')"
           span="filled"
         >
-          {{ detail?.description }}
+          {{ localized.description }}
         </VbenDescriptionsItem>
       </VbenDescriptions>
     </Spin>

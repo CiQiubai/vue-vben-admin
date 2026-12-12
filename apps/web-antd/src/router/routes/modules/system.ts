@@ -104,6 +104,41 @@ const routes: RouteRecordRaw[] = [
         path: '/system/menu/edit/:id',
       },
       {
+        component: () => import('#/views/system/query-config/list.vue'),
+        meta: {
+          authority: ['Administrator'],
+          icon: 'lucide:sliders-horizontal',
+          order: 15,
+          title: $t('page.system.queryConfig.title'),
+        },
+        name: 'SystemQueryConfig',
+        path: '/system/query-config',
+      },
+      {
+        component: () => import('#/views/system/query-config/entity.vue'),
+        meta: {
+          authority: ['Administrator'],
+          hideInMenu: true,
+          icon: 'lucide:sliders-horizontal',
+          order: 16,
+          title: $t('page.system.queryConfig.entityConfigTitle'),
+        },
+        name: 'SystemQueryConfigEntity',
+        path: '/system/query-config/entity/:entityKey',
+      },
+      {
+        component: () => import('#/views/system/query-config/role.vue'),
+        meta: {
+          authority: ['Administrator'],
+          hideInMenu: true,
+          icon: 'lucide:shield-check',
+          order: 17,
+          title: $t('page.system.queryConfig.roleConfig'),
+        },
+        name: 'SystemQueryConfigRole',
+        path: '/system/query-config/role',
+      },
+      {
         component: () => import('#/views/system/user/view.vue'),
         meta: {
           hideInMenu: true,
