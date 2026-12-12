@@ -80,13 +80,12 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
   });
 
   // 处理返回的响应数据格式
-  // 兼容 Vben 约定的 { code: 0, data } 信封与 .NET（Vben.WebApi）直接返回的数据体
+  // .NET（Vben.WebApi）遵循 HTTP 语义：成功直接返回数据体，失败返回 ProblemDetails，
+  // 因此不再有 { code, data } 信封，响应体原样交给业务层。
   client.addResponseInterceptor(
     defaultResponseInterceptor({
-      codeField: 'code',
-      dataField: (response) =>
-        response?.code === 0 ? response.data : response,
-      successCode: (code) => code === undefined || code === 0,
+      dataField: (body) => body,
+      successCode: () => true,
     }),
   );
 
@@ -116,8 +115,13 @@ function createRequestClient(baseURL: string, options?: RequestClientOptions) {
         typeof status === 'number' && status >= 400 && status < 500
           ? (responseData?.detail ?? '')
           : '';
+      // Identity 的 /auth/register 等端点返回 ValidationProblemDetails，原因只在 errors 里。
+      const errors = responseData?.errors as
+        | Record<string, string[]>
+        | undefined;
+      const firstError = errors ? (Object.values(errors).flat()[0] ?? '') : '';
       // 如果没有错误信息，则会根据状态码进行提示
-      message.error(errorMessage || detail || msg);
+      message.error(errorMessage || detail || firstError || msg);
     }),
   );
 
