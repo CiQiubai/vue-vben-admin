@@ -1,12 +1,4 @@
-import type { PagedResult, PageParams } from './types';
-
 import { requestClient } from '#/api/request';
-
-export interface RoleListItem {
-  id: number;
-  name: string;
-  permissionCount: number;
-}
 
 export interface RoleOption {
   id: number | string;
@@ -50,13 +42,6 @@ export async function getAllRolesApi() {
  */
 export async function getRoleDetailApi(id: number | string) {
   return requestClient.get<RoleDetail>(`/role/${id}`);
-}
-
-/**
- * 获取角色列表
- */
-export async function getRoleListApi(params: PageParams) {
-  return requestClient.get<PagedResult<RoleListItem>>('/role/list', { params });
 }
 
 /**
