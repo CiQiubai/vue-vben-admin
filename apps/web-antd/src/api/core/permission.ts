@@ -1,18 +1,8 @@
-import type { PagedResult, PageParams } from './types';
-
 import { requestClient } from '#/api/request';
 
 export interface PermissionLanguageItem {
   description?: string;
   language: string;
-  name: string;
-}
-
-export interface PermissionListItem {
-  description: string;
-  expression: string;
-  id: number;
-  multilinguals?: PermissionLanguageItem[];
   name: string;
 }
 
@@ -65,18 +55,6 @@ export async function getAllPermissionsApi() {
  */
 export async function getPermissionDetailApi(id: number | string) {
   return requestClient.get<PermissionDetail>(`/permission/${id}`);
-}
-
-/**
- * 获取权限列表
- */
-export async function getPermissionListApi(params: PageParams) {
-  return requestClient.get<PagedResult<PermissionListItem>>(
-    '/permission/list',
-    {
-      params,
-    },
-  );
 }
 
 /**
