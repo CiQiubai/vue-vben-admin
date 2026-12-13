@@ -1,7 +1,6 @@
 <script lang="ts" setup>
 import type { QueryEntityConfigItem } from '#/api';
 
-import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
@@ -11,14 +10,10 @@ import { Button, message, Switch } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getQueryConfigEntitiesApi, saveQueryConfigEntityApi } from '#/api';
-import ListConfigDialog from '#/components/advanced-query/ListConfigDialog.vue';
 
 defineOptions({ name: 'SystemQueryConfig' });
 
 const router = useRouter();
-
-const listConfigOpen = ref(false);
-const listConfigEntityKey = ref('');
 
 const [Grid, gridApi] = useVbenVxeGrid<QueryEntityConfigItem>({
   gridOptions: {
@@ -78,12 +73,10 @@ function openEntity(row: QueryEntityConfigItem) {
 }
 
 function openListConfig(row: QueryEntityConfigItem) {
-  listConfigEntityKey.value = row.entityKey;
-  listConfigOpen.value = true;
-}
-
-async function onListConfigSaved() {
-  await gridApi.query();
+  router.push({
+    name: 'SystemQueryConfigListConfig',
+    params: { entityKey: row.entityKey },
+  });
 }
 
 async function toggleShowInQuery(row: QueryEntityConfigItem, checked: boolean) {
@@ -130,11 +123,5 @@ async function toggleShowInQuery(row: QueryEntityConfigItem, checked: boolean) {
         </Button>
       </template>
     </Grid>
-
-    <ListConfigDialog
-      v-model:open="listConfigOpen"
-      :entity-key="listConfigEntityKey"
-      @saved="onListConfigSaved"
-    />
   </Page>
 </template>
