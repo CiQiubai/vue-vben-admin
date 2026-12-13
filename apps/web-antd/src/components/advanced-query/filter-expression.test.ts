@@ -414,6 +414,29 @@ describe('createColumnSettings', () => {
 
     expect(createColumnSettings(schema)).toEqual([
       { align: null, fixed: null, key: 'name', visible: true },
+      { align: null, fixed: null, key: 'id', visible: true },
+      { align: null, fixed: null, key: 'status', visible: false },
+    ]);
+  });
+
+  it('leaves the key field hidden when it is not a default column', () => {
+    const schema: QuerySchema = {
+      defaultColumns: ['name'],
+      defaultSort: [],
+      entity: 'user',
+      fields: [
+        field({ key: 'id', isKey: true }),
+        field({ key: 'name' }),
+        field({ key: 'status' }),
+      ],
+      keyField: 'id',
+      keyword: { enabled: false },
+      pageSize: { default: 20, max: 100 },
+    };
+
+    expect(createColumnSettings(schema)).toEqual([
+      { align: null, fixed: null, key: 'name', visible: true },
+      { align: null, fixed: null, key: 'id', visible: false },
       { align: null, fixed: null, key: 'status', visible: false },
     ]);
   });

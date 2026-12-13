@@ -19,6 +19,7 @@ import {
   countFilterConditions,
   createDefaultFilterState,
 } from './filter-expression';
+import { loadFilterState, saveFilterState } from './filter-state-storage';
 import {
   buildQuickFilters,
   normalizeSort,
@@ -107,7 +108,8 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
 onMounted(async () => {
   const loaded = await getQuerySchemaApi(props.entity);
   schema.value = loaded;
-  applied.value = createDefaultFilterState(loaded);
+  // 列表页未开启缓存，返回时会重新挂载，需从会话中恢复上次应用的过滤条件。
+  applied.value = loadFilterState(props.entity, loaded);
 
   gridApi.setGridOptions({
     columns: buildColumns(loaded, applied.value.columns),
@@ -126,7 +128,6 @@ function buildColumns(querySchema: QuerySchema, settings: ColumnSetting[]) {
   );
 
   const columns: any[] = settings
-    .filter((setting) => setting.key !== querySchema.keyField)
     .map((setting) => {
       const field = fieldMap.get(setting.key);
       if (!field) {
@@ -306,6 +307,7 @@ function widthOf(field: QueryField) {
 
 async function onFilterApply(state: AdvancedFilterState) {
   applied.value = state;
+  saveFilterState(props.entity, state);
   dialogOpen.value = false;
 
   if (schema.value) {
@@ -316,6 +318,11 @@ async function onFilterApply(state: AdvancedFilterState) {
 
   gridApi.grid?.clearSort?.();
   await gridApi.query();
+}
+
+/** 供 action 插槽在删除等操作后刷新列表。 */
+function refreshGrid() {
+  return gridApi.query();
 }
 </script>
 
@@ -347,7 +354,7 @@ async function onFilterApply(state: AdvancedFilterState) {
         </template>
 
         <template #action="{ row }">
-          <slot name="action" :row="row"></slot>
+          <slot name="action" :refresh="refreshGrid" :row="row"></slot>
         </template>
       </Grid>
     </div>

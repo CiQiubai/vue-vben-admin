@@ -127,18 +127,6 @@ const routes: RouteRecordRaw[] = [
         path: '/system/query-config/entity/:entityKey',
       },
       {
-        component: () => import('#/views/system/query-config/role.vue'),
-        meta: {
-          authority: ['Administrator'],
-          hideInMenu: true,
-          icon: 'lucide:shield-check',
-          order: 17,
-          title: $t('page.system.queryConfig.roleConfig'),
-        },
-        name: 'SystemQueryConfigRole',
-        path: '/system/query-config/role',
-      },
-      {
         component: () => import('#/views/system/user/view.vue'),
         meta: {
           hideInMenu: true,

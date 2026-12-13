@@ -262,13 +262,12 @@ describe('toQueryParams', () => {
 });
 
 describe('resolveDefaultColumns', () => {
-  it('keeps visible default columns and prepends the key', () => {
+  it('keeps only visible default columns', () => {
     const columns = resolveDefaultColumns({
       defaultColumns: ['userName', 'missing'],
       fields: [field({ key: 'id', isKey: true }), field({ key: 'userName' })],
-      keyField: 'id',
     });
 
-    expect(columns).toEqual(['id', 'userName']);
+    expect(columns).toEqual(['userName']);
   });
 });

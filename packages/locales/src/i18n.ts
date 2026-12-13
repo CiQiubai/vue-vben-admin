@@ -25,6 +25,15 @@ const i18n = createI18n({
   locale: '',
   messages: {},
 });
+
+function translateIfExists(key?: string): string {
+  if (!key) {
+    return '';
+  }
+
+  return i18n.global.te(key) ? i18n.global.t(key) : key;
+}
+
 const loadShared = createMessageLoader(import.meta.glob('./langs/**/*.json'));
 let options: LocaleSetupOptions = {};
 let issuedId = 0;
@@ -311,4 +320,5 @@ export {
   i18n,
   loadLocaleMessages,
   setupI18n,
+  translateIfExists,
 };

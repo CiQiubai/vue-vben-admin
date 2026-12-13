@@ -18,6 +18,12 @@ import {
   Select,
 } from 'ant-design-vue';
 
+import {
+  setAllColumnsFixed,
+  setAllColumnsVisible,
+  summarizeColumnSettings,
+} from './column-settings';
+
 defineOptions({ name: 'AdvancedQueryFieldDisplaySetting' });
 
 const props = defineProps<{
@@ -39,6 +45,8 @@ const visibleCount = computed(
 );
 
 const hiddenCount = computed(() => columns.value.length - visibleCount.value);
+
+const columnSummary = computed(() => summarizeColumnSettings(columns.value));
 
 const alignOptions = computed(() => [
   { label: $t('page.advancedQuery.alignDefault'), value: 'default' },
@@ -135,6 +143,14 @@ function onAlignMenuClick(info: { key: number | string }) {
 function onFixedChange(column: ColumnSetting, checked: boolean) {
   column.fixed = checked ? 'left' : null;
 }
+
+function toggleAllVisible(checked: boolean) {
+  setAllColumnsVisible(columns.value, checked);
+}
+
+function toggleAllFixed(checked: boolean) {
+  setAllColumnsFixed(columns.value, checked);
+}
 </script>
 
 <template>
@@ -220,17 +236,29 @@ function onFixedChange(column: ColumnSetting, checked: boolean) {
     <div class="min-h-0 flex-1 overflow-auto text-sm">
       <div
         class="bg-muted/60 text-muted-foreground grid items-center gap-2 rounded-sm px-2 py-1 text-xs font-medium"
-        style="grid-template-columns: 40px minmax(140px, 1fr) 120px 72px 72px"
+        style="grid-template-columns: 40px minmax(140px, 1fr) 120px 96px 96px"
       >
         <span>#</span>
         <span>{{ $t('page.advancedQuery.field') }}</span>
         <span>{{ $t('page.advancedQuery.align') }}</span>
-        <span class="text-center">
-          {{ $t('page.advancedQuery.showColumn') }}
-        </span>
-        <span class="text-center">
-          {{ $t('page.advancedQuery.fixedColumn') }}
-        </span>
+        <div class="flex items-center justify-center gap-1">
+          <Checkbox
+            :checked="columnSummary.allVisible"
+            :indeterminate="columnSummary.someVisible"
+            :title="$t('page.advancedQuery.batchToggle')"
+            @change="(event) => toggleAllVisible(Boolean(event.target.checked))"
+          />
+          <span>{{ $t('page.advancedQuery.showColumn') }}</span>
+        </div>
+        <div class="flex items-center justify-center gap-1">
+          <Checkbox
+            :checked="columnSummary.allFixed"
+            :indeterminate="columnSummary.someFixed"
+            :title="$t('page.advancedQuery.batchToggle')"
+            @change="(event) => toggleAllFixed(Boolean(event.target.checked))"
+          />
+          <span>{{ $t('page.advancedQuery.fixedColumn') }}</span>
+        </div>
       </div>
 
       <div
@@ -238,7 +266,7 @@ function onFixedChange(column: ColumnSetting, checked: boolean) {
         :key="column.key"
         class="grid cursor-pointer items-center gap-2 border-b px-2 py-1.5"
         :class="column.key === activeKey ? 'bg-primary/5' : ''"
-        style="grid-template-columns: 40px minmax(140px, 1fr) 120px 72px 72px"
+        style="grid-template-columns: 40px minmax(140px, 1fr) 120px 96px 96px"
         @click="activeKey = column.key"
       >
         <span class="text-muted-foreground text-xs">{{ index + 1 }}</span>

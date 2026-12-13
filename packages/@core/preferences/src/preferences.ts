@@ -61,6 +61,14 @@ class PreferenceManager {
   };
 
   /**
+   * 立即把当前偏好设置写入缓存（取消防抖等待）。
+   */
+  flush = async () => {
+    this.debouncedSave.cancel();
+    await this.saveToCache();
+  };
+
+  /**
    * 获取扩展偏好设置
    */
   getCustomPreferences = <

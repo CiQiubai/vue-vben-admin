@@ -4,6 +4,7 @@ import {
   i18n,
   loadLocaleMessages,
   setupI18n,
+  translateIfExists,
 } from './i18n';
 
 const $t = i18n.global.t.bind(i18n.global);
@@ -17,6 +18,7 @@ export {
   i18n,
   loadLocaleMessages,
   setupI18n,
+  translateIfExists,
 };
 export {
   createDayjsLocale,

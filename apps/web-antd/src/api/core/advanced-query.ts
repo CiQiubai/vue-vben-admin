@@ -52,6 +52,8 @@ export interface QueryField {
   label: string;
   operators: QueryOperatorName[];
   options?: QueryFieldOption[];
+  /** 引用子列的父字段键；本体字段为空 */
+  parentKey?: string;
   quickFilter: boolean;
   reference?: QueryFieldReference;
   sortable: boolean;
@@ -116,10 +118,14 @@ export interface QueryLanguageName {
 
 /** 实体字段的查询配置 */
 export interface QueryFieldConfigItem {
+  /** 是否作为列表默认显示列 */
+  defaultColumn: boolean;
   isKey: boolean;
   key: string;
   label: string;
   languages: QueryLanguageName[];
+  /** 引用子列的父字段键；本体字段为空 */
+  parentKey?: string;
   showInQuery: boolean;
   type: QueryFieldType;
 }
@@ -134,43 +140,21 @@ export interface QueryEntityConfigItem {
 }
 
 export interface UpdateQueryFieldConfig {
+  /** 列表默认显示列；不传表示不修改 */
+  defaultColumn?: boolean;
   key: string;
-  languages: QueryLanguageName[];
-  showInQuery: boolean;
+  /** 字段名称；不传表示不修改 */
+  languages?: QueryLanguageName[];
+  /** 显示在查询；不传表示不修改 */
+  showInQuery?: boolean;
 }
 
 export interface UpdateQueryEntityConfig {
-  fields: UpdateQueryFieldConfig[];
-  languages: QueryLanguageName[];
-  showInQuery: boolean;
-}
-
-export interface RoleQueryFieldItem {
-  isKey: boolean;
-  key: string;
-  label: string;
-  visible: boolean;
-}
-
-export interface RoleQueryEntityItem {
-  entityKey: string;
-  fields: RoleQueryFieldItem[];
-  label: string;
-  visible: boolean;
-}
-
-export interface RoleQueryConfig {
-  entities: RoleQueryEntityItem[];
-  roleId: number;
-  roleName: string;
-}
-
-export interface UpdateRoleQueryConfig {
-  entities: {
-    entityKey: string;
-    fields: { key: string; visible: boolean }[];
-    visible: boolean;
-  }[];
+  fields?: UpdateQueryFieldConfig[];
+  /** 实体名称；不传表示不修改 */
+  languages?: QueryLanguageName[];
+  /** 显示在查询；不传表示不修改 */
+  showInQuery?: boolean;
 }
 
 /** 某个实体对当前用户开放的字段描述 */
@@ -209,23 +193,17 @@ export async function getQueryConfigEntitiesApi() {
   return requestClient.get<QueryEntityConfigItem[]>('/query-config/entities');
 }
 
-/** 保存实体的显示开关、多语言名称与字段配置 */
+/** 单个实体的配置 */
+export async function getQueryConfigEntityApi(entityKey: string) {
+  return requestClient.get<QueryEntityConfigItem>(
+    `/query-config/entities/${entityKey}`,
+  );
+}
+
+/** 保存实体的显示开关、多语言名称与字段配置；未提供的部分保持不变 */
 export async function saveQueryConfigEntityApi(
   entityKey: string,
   data: UpdateQueryEntityConfig,
 ) {
   return requestClient.put(`/query-config/entities/${entityKey}`, data);
-}
-
-/** 读取角色的实体查询配置 */
-export async function getRoleQueryConfigApi(roleId: number | string) {
-  return requestClient.get<RoleQueryConfig>(`/query-config/roles/${roleId}`);
-}
-
-/** 整体替换角色的实体与字段可见性 */
-export async function saveRoleQueryConfigApi(
-  roleId: number | string,
-  data: UpdateRoleQueryConfig,
-) {
-  return requestClient.put(`/query-config/roles/${roleId}`, data);
 }

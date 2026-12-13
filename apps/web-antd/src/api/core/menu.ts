@@ -58,7 +58,6 @@ export interface MenuCreateParams {
   hideInMenu: boolean;
   icon?: string;
   keepAlive: boolean;
-  multilinguals?: MenuLanguageItem[];
   name: string;
   parentId?: number;
   path: string;

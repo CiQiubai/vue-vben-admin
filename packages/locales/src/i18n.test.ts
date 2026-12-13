@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { i18n, translateIfExists } from './i18n';
 import { createUiLocale, defineLocaleAdapter } from './locale-configs';
 
 // Each case represents a separate application, including its pre-bootstrap registry.
@@ -22,6 +23,22 @@ const createHost = () => createApp({});
 const resource = (value: string) => async () => ({ default: value });
 
 describe('application locales', () => {
+  it('translates existing keys while preserving literal localized titles', () => {
+    i18n.global.locale.value = 'zh-CN';
+    i18n.global.setLocaleMessage('zh-CN', {
+      page: { home: { title: '首页' } },
+    });
+    const translate = vi.spyOn(i18n.global, 't');
+
+    expect(translateIfExists('page.home.title')).toBe('首页');
+    expect(translate).toHaveBeenCalledWith('page.home.title');
+    translate.mockClear();
+
+    expect(translateIfExists('角色管理')).toBe('角色管理');
+    expect(translate).not.toHaveBeenCalled();
+    translate.mockRestore();
+  });
+
   it('uses the same app overlay for core UI and the composer, including a cold, hidden fallback', async () => {
     const app = await runtime();
     const core = await import('@vben-core/composables');

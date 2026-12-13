@@ -17,12 +17,11 @@ import {
   Input,
   message,
   Spin,
-  Switch,
   Table,
   Tag,
 } from 'ant-design-vue';
 
-import { getQueryConfigEntitiesApi, saveQueryConfigEntityApi } from '#/api';
+import { getQueryConfigEntityApi, saveQueryConfigEntityApi } from '#/api';
 
 import {
   createEntityFormState,
@@ -37,7 +36,7 @@ const { setTabTitle } = useTabs();
 
 const entityKey = String(route.params.entityKey ?? '');
 const entity = ref<QueryEntityConfigItem>();
-const form = ref<EntityFormState>({ fields: [], names: {}, showInQuery: true });
+const form = ref<EntityFormState>({ fields: [], names: {} });
 const loading = ref(true);
 const loadFailed = ref(false);
 const saving = ref(false);
@@ -59,11 +58,6 @@ const columns = computed(() => [
     minWidth: 200,
     title: $t('page.system.queryConfig.fieldName'),
   },
-  {
-    key: 'showInQuery',
-    title: $t('page.system.queryConfig.showInQuery'),
-    width: 120,
-  },
 ]);
 
 onMounted(async () => {
@@ -75,13 +69,7 @@ async function load() {
   loading.value = true;
   loadFailed.value = false;
   try {
-    const items = await getQueryConfigEntitiesApi();
-    const found = items.find((item) => item.entityKey === entityKey);
-    if (!found) {
-      loadFailed.value = true;
-      return;
-    }
-
+    const found = await getQueryConfigEntityApi(entityKey);
     entity.value = found;
     form.value = createEntityFormState(found);
   } catch {
@@ -128,13 +116,6 @@ function fieldLanguage(columnKey: unknown) {
       />
       <Spin v-else :spinning="loading">
         <div class="flex flex-col gap-6">
-          <div class="flex items-center gap-3">
-            <span class="text-muted-foreground w-24 text-sm">
-              {{ $t('page.system.queryConfig.showInQuery') }}
-            </span>
-            <Switch v-model:checked="form.showInQuery" />
-          </div>
-
           <div class="flex flex-col gap-2">
             <span class="font-medium">
               {{ $t('page.system.queryConfig.entityName') }}
@@ -179,9 +160,6 @@ function fieldLanguage(columnKey: unknown) {
                     :placeholder="record.label"
                     size="small"
                   />
-                </template>
-                <template v-else-if="column.key === 'showInQuery'">
-                  <Switch v-model:checked="record.showInQuery" size="small" />
                 </template>
               </template>
             </Table>

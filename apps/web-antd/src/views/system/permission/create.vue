@@ -10,11 +10,7 @@ import { Button, Card, message } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { createPermissionApi } from '#/api';
 
-import {
-  createPermissionFormSchema,
-  currentPermissionLanguage,
-  mergePermissionLanguage,
-} from './permission-schema';
+import { createPermissionFormSchema } from './permission-schema';
 
 defineOptions({ name: 'SystemPermissionCreate' });
 
@@ -33,12 +29,6 @@ const [Form, formApi] = useVbenForm({
     await createPermissionApi({
       description: values.description,
       expression: values.expression,
-      multilinguals: mergePermissionLanguage(
-        undefined,
-        currentPermissionLanguage(),
-        values.name,
-        values.description,
-      ),
       name: values.name,
     });
     message.success($t('page.system.permission.createSuccess'));

@@ -255,17 +255,11 @@ export function findField(fields: QueryField[], key: string) {
   return fields.find((field) => field.key === key);
 }
 
-/** 默认列定义（不含主键时补上）。 */
+/** 默认列定义：只保留 schema 中仍然可见的字段，主键不再特殊补入。 */
 export function resolveDefaultColumns(schema: {
   defaultColumns: string[];
   fields: QueryField[];
-  keyField: string;
 }) {
   const visible = new Set(schema.fields.map((field) => field.key));
-  const columns = schema.defaultColumns.filter((key) => visible.has(key));
-  if (!columns.includes(schema.keyField)) {
-    columns.unshift(schema.keyField);
-  }
-
-  return columns;
+  return schema.defaultColumns.filter((key) => visible.has(key));
 }

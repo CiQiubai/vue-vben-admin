@@ -38,6 +38,8 @@
   "mode": "模式",
   "general": "通用",
   "language": "語言",
+  "localeChangeTitle": "切換語言",
+  "localeChangeContent": "切換語言需要重新整理介面並關閉所有已開啟的分頁，是否繼續？",
   "timezone": "時區",
   "dynamicTitle": "動態標題",
   "watermark": "水印",

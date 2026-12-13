@@ -738,6 +738,18 @@ async function initComponentAdapter() {
         placement: 'bottomRight',
       });
     },
+    // 通用确认框，供框架内的非组件模块复用
+    confirm: ({ title, content, okText, cancelText }) =>
+      new Promise<boolean>((resolve) => {
+        Modal.confirm({
+          title,
+          content,
+          okText,
+          cancelText,
+          onOk: () => resolve(true),
+          onCancel: () => resolve(false),
+        });
+      }),
   });
 }
 

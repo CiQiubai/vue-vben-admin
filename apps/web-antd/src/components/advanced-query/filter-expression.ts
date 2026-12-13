@@ -98,9 +98,7 @@ export function createBatchDraft(fields: QueryField[] = []): BatchDraft {
 /** 依据 schema 生成默认列设置：默认列可见，其余隐藏。 */
 export function createColumnSettings(schema: QuerySchema): ColumnSetting[] {
   const defaults = new Set(resolveDefaultColumns(schema));
-  const candidates = schema.fields.filter(
-    (field) => field.key !== schema.keyField,
-  );
+  const candidates = schema.fields;
   const order = new Map(
     resolveDefaultColumns(schema).map((key, index) => [key, index] as const),
   );

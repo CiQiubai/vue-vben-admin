@@ -9,7 +9,6 @@ import {
   normalizeLanguage,
   resolveMenuTitle,
   toIdArray,
-  toLanguageItems,
   toMenuFormValues,
   toMenuPayload,
 } from './menu-schema';
@@ -120,67 +119,17 @@ describe('normalizeLanguage', () => {
   });
 });
 
-describe('toLanguageItems', () => {
-  it('trims, drops blank and unsupported rows, and keeps one entry per language', () => {
-    expect(
-      toLanguageItems([
-        { language: 'zh-CN', name: ' 用户管理 ' },
-        { language: 'zh', name: '重复语言' },
-        { language: 'en-US', name: '   ' },
-        { language: 'ja-JP', name: 'ユーザー' },
-        { name: '缺少语言' },
-        null,
-      ]),
-    ).toEqual([{ language: 'zh-CN', name: '用户管理' }]);
-  });
-
-  it('defaults to an empty array', () => {
-    expect(toLanguageItems(undefined)).toEqual([]);
-    expect(toLanguageItems('zh-CN')).toEqual([]);
-  });
-});
-
-describe('toMenuPayload multilinguals', () => {
-  it('always emits an array of normalized titles', () => {
-    expect(toMenuPayload(baseValues).multilinguals).toEqual([]);
-    expect(
-      toMenuPayload({
-        ...baseValues,
-        multilinguals: [
-          { language: 'en-US', name: 'User Management' },
-          { language: 'zh-CN', name: '用户管理' },
-        ],
-      }).multilinguals,
-    ).toEqual([
-      { language: 'en-US', name: 'User Management' },
-      { language: 'zh-CN', name: '用户管理' },
-    ]);
-  });
-});
-
 describe('toMenuFormValues', () => {
-  it('restores multilingual titles, role and permission ids', () => {
+  it('restores role and permission ids', () => {
     const values = toMenuFormValues(
       createDetail({
-        multilinguals: [{ language: 'zh-CN', name: '用户管理' }],
         permissions: [{ expression: 'sys:user:list', id: 3, name: '列表' }],
         roles: [{ id: 2, name: 'Admin' }],
       }),
     );
 
-    expect(values.multilinguals).toEqual([
-      { language: 'zh-CN', name: '用户管理' },
-    ]);
     expect(values.roleIds).toEqual([2]);
     expect(values.permissionIds).toEqual([3]);
-  });
-
-  it('falls back to an empty array when the detail has no translations', () => {
-    const detail = { ...createDetail(), multilinguals: undefined };
-
-    expect(
-      toMenuFormValues(detail as unknown as MenuDetail).multilinguals,
-    ).toEqual([]);
   });
 });
 
@@ -210,7 +159,7 @@ describe('resolveMenuTitle', () => {
     ).toBe('User Management');
   });
 
-  it('falls back to the i18n key when no translation matches', () => {
+  it('falls back to the backend title when no translation matches', () => {
     i18n.global.locale.value = 'en-US';
 
     expect(
@@ -232,17 +181,14 @@ describe('resolveMenuTitle', () => {
 });
 
 describe('createMenuFormSchema', () => {
-  it('places a multilingual array field right after the title', () => {
+  it('edits only the current-language title', () => {
     const schema = createMenuFormSchema([]);
-    const titleIndex = schema.findIndex((item) => item.fieldName === 'title');
-    const field = schema[titleIndex + 1];
+    const fieldNames = schema.map((item) => item.fieldName);
 
-    expect(field?.fieldName).toBe('multilinguals');
-    expect(field && 'type' in field ? field.type : undefined).toBe('array');
-    expect(
-      field && 'children' in field
-        ? field.children.map((child) => child.fieldName)
-        : [],
-    ).toEqual(['language', 'name']);
+    expect(fieldNames).toContain('title');
+    expect(fieldNames).not.toContain('multilinguals');
+    expect(schema.some((item) => 'type' in item && item.type === 'array')).toBe(
+      false,
+    );
   });
 });

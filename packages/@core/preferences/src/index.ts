@@ -12,6 +12,7 @@ export const {
   updateCustomPreferences,
   resetPreferences,
   clearCache,
+  flush: flushPreferences,
   initPreferences,
 } = preferencesManager;
 

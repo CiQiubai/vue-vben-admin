@@ -43,6 +43,8 @@
       "viewTitle": "View User",
       "editTitle": "Edit User",
       "updateSuccess": "User updated successfully",
+      "deleteSuccess": "User deleted successfully",
+      "deleteConfirm": "Delete user \"{0}\"?",
       "passwordKeepTip": "Leave blank to keep the current password",
       "userNameReadonly": "Username cannot be changed",
       "phone": "Phone"
@@ -59,7 +61,9 @@
       "createSuccess": "Role created successfully",
       "viewTitle": "View Role",
       "editTitle": "Edit Role",
-      "updateSuccess": "Role updated successfully"
+      "updateSuccess": "Role updated successfully",
+      "deleteSuccess": "Role deleted successfully",
+      "deleteConfirm": "Delete role \"{0}\"?"
     },
     "permission": {
       "title": "Permission Management",
@@ -74,7 +78,9 @@
       "createSuccess": "Permission created successfully",
       "viewTitle": "View Permission",
       "editTitle": "Edit Permission",
-      "updateSuccess": "Permission updated successfully"
+      "updateSuccess": "Permission updated successfully",
+      "deleteSuccess": "Permission deleted successfully",
+      "deleteConfirm": "Delete permission \"{0}\"?"
     },
     "menu": {
       "title": "Menu Management",
@@ -134,20 +140,14 @@
       "fieldCount": "Fields",
       "fieldCountValue": "{0} fields",
       "showInQuery": "Show in query",
+      "defaultColumn": "Show in list",
       "configure": "Configure",
       "entityConfigTitle": "Entity configuration",
       "field": "Field",
       "fields": "Field configuration",
       "fieldType": "Type",
       "primaryKey": "Primary key",
-      "saveSuccess": "Entity query configuration saved",
-      "roleConfig": "Role entity configuration",
-      "role": "Role",
-      "roleConfigHint": "Check the entities and fields this role can query",
-      "entityVisible": "Queryable",
-      "selectRole": "Select a role",
-      "noFields": "No configurable fields",
-      "roleSaveSuccess": "Role entity configuration saved"
+      "saveSuccess": "Entity query configuration saved"
     }
   },
   "profile": {
@@ -234,6 +234,10 @@
     "dialogTitle": "Advanced filter",
     "field": "Field",
     "filters": "Advanced query",
+    "listConfig": "List config",
+    "listConfigHint": "Configure field names, visibility in query and default list columns; reference fields expose their text sub-fields",
+    "listConfigSaved": "List configuration saved",
+    "referenceField": "Reference field",
     "fixedColumn": "Frozen",
     "freeze": "Freeze",
     "hide": "Hide",
@@ -274,6 +278,7 @@
     "selectPlaceholder": "Select",
     "show": "Show",
     "showColumn": "Show",
+    "batchToggle": "Toggle all",
     "sortAsc": "Ascending",
     "sortDesc": "Descending",
     "sortEmpty": "No sort fields",

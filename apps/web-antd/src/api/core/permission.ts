@@ -16,7 +16,6 @@ export interface PermissionOption {
 export interface PermissionCreateParams {
   description?: string;
   expression: string;
-  multilinguals?: PermissionLanguageItem[];
   name: string;
 }
 
@@ -32,7 +31,6 @@ export interface PermissionUpdateParams {
   description?: string;
   expression: string;
   id: number;
-  multilinguals?: PermissionLanguageItem[];
   name: string;
 }
 
@@ -62,4 +60,11 @@ export async function getPermissionDetailApi(id: number | string) {
  */
 export async function updatePermissionApi(data: PermissionUpdateParams) {
   return requestClient.put('/permission/update', data);
+}
+
+/**
+ * 删除权限
+ */
+export async function deletePermissionApi(id: number | string) {
+  return requestClient.delete(`/permission/${id}`);
 }

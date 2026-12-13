@@ -113,3 +113,10 @@ export async function getUserListApi(params: PageParams) {
 export async function updateUserApi(data: UserUpdateParams) {
   return requestClient.put('/user/update', data);
 }
+
+/**
+ * 删除用户
+ */
+export async function deleteUserApi(id: number | string) {
+  return requestClient.delete(`/user/${id}`);
+}

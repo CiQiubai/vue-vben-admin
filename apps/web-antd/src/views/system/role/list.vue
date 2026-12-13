@@ -7,8 +7,9 @@ import { Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { Button } from 'ant-design-vue';
+import { Button, message, Modal } from 'ant-design-vue';
 
+import { deleteRoleApi } from '#/api';
 import AdvancedQueryGrid from '#/components/advanced-query/AdvancedQueryGrid.vue';
 
 defineOptions({ name: 'SystemRoleList' });
@@ -21,6 +22,20 @@ function viewRole(row: QueryRow) {
 
 function editRole(row: QueryRow) {
   router.push(`/system/role/edit/${row.id}`);
+}
+
+function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
+  Modal.confirm({
+    cancelText: $t('common.cancel'),
+    content: $t('page.system.role.deleteConfirm', [row.name]),
+    okText: $t('common.confirm'),
+    title: $t('common.confirm-title'),
+    onOk: async () => {
+      await deleteRoleApi(row.id);
+      message.success($t('page.system.role.deleteSuccess'));
+      await refresh();
+    },
+  });
 }
 </script>
 
@@ -37,7 +52,7 @@ function editRole(row: QueryRow) {
           {{ $t('page.system.role.createTitle') }}
         </Button>
       </template>
-      <template #action="{ row }">
+      <template #action="{ row, refresh }">
         <Button size="small" type="link" @click="viewRole(row)">
           {{ $t('page.system.view') }}
         </Button>
@@ -48,6 +63,15 @@ function editRole(row: QueryRow) {
           @click="editRole(row)"
         >
           {{ $t('page.system.edit') }}
+        </Button>
+        <Button
+          v-access:code="'sys:role:delete'"
+          danger
+          size="small"
+          type="link"
+          @click="handleDelete(row, refresh)"
+        >
+          {{ $t('page.system.delete') }}
         </Button>
       </template>
     </AdvancedQueryGrid>

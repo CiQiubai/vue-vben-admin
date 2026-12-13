@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { PermissionDetail, PermissionLanguageItem } from '#/api';
+import type { PermissionDetail } from '#/api';
 
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
@@ -12,12 +12,7 @@ import { Alert, Button, Card, message, Spin } from 'ant-design-vue';
 import { useVbenForm } from '#/adapter/form';
 import { getPermissionDetailApi, updatePermissionApi } from '#/api';
 
-import {
-  createPermissionFormSchema,
-  currentPermissionLanguage,
-  mergePermissionLanguage,
-  resolvePermissionText,
-} from './permission-schema';
+import { createPermissionFormSchema } from './permission-schema';
 
 defineOptions({ name: 'SystemPermissionEdit' });
 
@@ -30,7 +25,6 @@ const loading = ref(true);
 const loadFailed = ref(false);
 const submitting = ref(false);
 const detail = ref<PermissionDetail>();
-const multilinguals = ref<PermissionLanguageItem[]>([]);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
@@ -40,18 +34,11 @@ const [Form, formApi] = useVbenForm({
     },
   },
   handleSubmit: async (values) => {
-    // 名称与描述直接编辑当前界面语言的文案，基础名称/描述保持原值作为兜底。
     await updatePermissionApi({
-      description: detail.value?.description,
+      description: values.description,
       expression: values.expression,
       id: Number(id),
-      multilinguals: mergePermissionLanguage(
-        multilinguals.value,
-        currentPermissionLanguage(),
-        values.name,
-        values.description,
-      ),
-      name: detail.value?.name ?? values.name,
+      name: values.name,
     });
     message.success($t('page.system.permission.updateSuccess'));
     await router.push('/system/permission');
@@ -68,16 +55,10 @@ async function loadDetail() {
   try {
     const loaded = await getPermissionDetailApi(id);
     detail.value = loaded;
-    multilinguals.value = loaded.multilinguals ?? [];
-    const localized = resolvePermissionText(
-      loaded.name,
-      loaded.description,
-      multilinguals.value,
-    );
     await formApi.setValues({
-      description: localized.description,
+      description: loaded.description,
       expression: loaded.expression,
-      name: localized.name,
+      name: loaded.name,
     });
   } catch {
     // 详情加载失败（如 id 不存在）时展示兜底提示，避免白屏

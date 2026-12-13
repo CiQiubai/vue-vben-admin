@@ -50,3 +50,10 @@ export async function getRoleDetailApi(id: number | string) {
 export async function updateRoleApi(data: RoleUpdateParams) {
   return requestClient.put('/role/update', data);
 }
+
+/**
+ * 删除角色
+ */
+export async function deleteRoleApi(id: number | string) {
+  return requestClient.delete(`/role/${id}`);
+}

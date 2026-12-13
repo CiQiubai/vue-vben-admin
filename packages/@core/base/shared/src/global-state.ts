@@ -7,8 +7,16 @@ interface ComponentsState {
   [key: string]: any;
 }
 
+export interface ConfirmOptions {
+  title: string;
+  content: string;
+  okText?: string;
+  cancelText?: string;
+}
+
 interface MessageState {
   copyPreferencesSuccess?: (title: string, content?: string) => void;
+  confirm?: (options: ConfirmOptions) => Promise<boolean>;
 }
 
 export interface IGlobalSharedState {
@@ -23,9 +31,10 @@ class GlobalShareState {
   /**
    * 定义框架内部各个场景的消息提示
    */
-  public defineMessage({ copyPreferencesSuccess }: MessageState) {
+  public defineMessage({ copyPreferencesSuccess, confirm }: MessageState) {
     this.#message = {
       copyPreferencesSuccess,
+      confirm,
     };
   }
 

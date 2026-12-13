@@ -5,7 +5,7 @@ import { nextTick, onMounted, ref, shallowRef, watch } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { SearchX, X } from '@vben/icons';
-import { $t } from '@vben/locales';
+import { $t, translateIfExists } from '@vben/locales';
 import { mapTree, traverseTreeValues, uniqueByField } from '@vben/utils';
 
 import { VbenIcon, VbenScrollbar } from '@vben-core/shadcn-ui';
@@ -216,7 +216,7 @@ onMounted(() => {
   searchItems.value = mapTree(props.menus, (item) => {
     return {
       ...item,
-      name: $t(item?.name),
+      name: translateIfExists(item?.name),
     };
   });
   if (searchHistory.value.length > 0) {

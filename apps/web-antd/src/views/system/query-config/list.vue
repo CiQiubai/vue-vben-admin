@@ -1,22 +1,26 @@
 <script lang="ts" setup>
 import type { QueryEntityConfigItem } from '#/api';
 
+import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
 import { Page } from '@vben/common-ui';
-import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { Button, Switch } from 'ant-design-vue';
+import { Button, message, Switch } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { getQueryConfigEntitiesApi } from '#/api';
+import { getQueryConfigEntitiesApi, saveQueryConfigEntityApi } from '#/api';
+import ListConfigDialog from '#/components/advanced-query/ListConfigDialog.vue';
 
 defineOptions({ name: 'SystemQueryConfig' });
 
 const router = useRouter();
 
-const [Grid] = useVbenVxeGrid<QueryEntityConfigItem>({
+const listConfigOpen = ref(false);
+const listConfigEntityKey = ref('');
+
+const [Grid, gridApi] = useVbenVxeGrid<QueryEntityConfigItem>({
   gridOptions: {
     columns: [
       {
@@ -50,7 +54,7 @@ const [Grid] = useVbenVxeGrid<QueryEntityConfigItem>({
         fixed: 'right',
         slots: { default: 'action' },
         title: $t('page.system.action'),
-        width: 120,
+        width: 200,
       },
     ],
     pagerConfig: { enabled: false },
@@ -73,38 +77,64 @@ function openEntity(row: QueryEntityConfigItem) {
   router.push(`/system/query-config/entity/${row.entityKey}`);
 }
 
-function openRoleConfig() {
-  router.push('/system/query-config/role');
+function openListConfig(row: QueryEntityConfigItem) {
+  listConfigEntityKey.value = row.entityKey;
+  listConfigOpen.value = true;
+}
+
+async function onListConfigSaved() {
+  await gridApi.query();
+}
+
+async function toggleShowInQuery(row: QueryEntityConfigItem, checked: boolean) {
+  if (row.showInQuery === checked) {
+    return;
+  }
+
+  row.showInQuery = checked;
+  try {
+    await saveQueryConfigEntityApi(row.entityKey, { showInQuery: checked });
+    message.success($t('page.system.queryConfig.saveSuccess'));
+    await gridApi.query();
+  } catch {
+    row.showInQuery = !checked;
+  }
 }
 </script>
 
 <template>
   <Page auto-content-height>
     <Grid :table-title="$t('page.system.queryConfig.list')">
-      <template #toolbar-tools>
-        <Button type="primary" @click="openRoleConfig">
-          <IconifyIcon icon="lucide:shield-check" class="mr-1 size-4" />
-          {{ $t('page.system.queryConfig.roleConfig') }}
-        </Button>
-      </template>
-
       <template #entity="{ row }">
         <span class="font-medium">{{ row.label }}</span>
       </template>
 
       <template #fieldCount="{ row }">
-        {{ row.fields.length }}
+        {{ row.fields.filter((field) => !field.parentKey).length }}
       </template>
 
       <template #showInQuery="{ row }">
-        <Switch :checked="row.showInQuery" disabled size="small" />
+        <Switch
+          :checked="row.showInQuery"
+          size="small"
+          @change="(checked) => toggleShowInQuery(row, Boolean(checked))"
+        />
       </template>
 
       <template #action="{ row }">
         <Button size="small" type="link" @click="openEntity(row)">
           {{ $t('page.system.queryConfig.configure') }}
         </Button>
+        <Button size="small" type="link" @click="openListConfig(row)">
+          {{ $t('page.advancedQuery.listConfig') }}
+        </Button>
       </template>
     </Grid>
+
+    <ListConfigDialog
+      v-model:open="listConfigOpen"
+      :entity-key="listConfigEntityKey"
+      @saved="onListConfigSaved"
+    />
   </Page>
 </template>

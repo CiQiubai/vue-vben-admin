@@ -7,8 +7,9 @@ import { Page } from '@vben/common-ui';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { Button } from 'ant-design-vue';
+import { Button, message, Modal } from 'ant-design-vue';
 
+import { deleteUserApi } from '#/api';
 import AdvancedQueryGrid from '#/components/advanced-query/AdvancedQueryGrid.vue';
 
 defineOptions({ name: 'SystemUserList' });
@@ -21,6 +22,20 @@ function viewUser(row: QueryRow) {
 
 function editUser(row: QueryRow) {
   router.push(`/system/user/edit/${row.id}`);
+}
+
+function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
+  Modal.confirm({
+    cancelText: $t('common.cancel'),
+    content: $t('page.system.user.deleteConfirm', [row.userName]),
+    okText: $t('common.confirm'),
+    title: $t('common.confirm-title'),
+    onOk: async () => {
+      await deleteUserApi(row.id);
+      message.success($t('page.system.user.deleteSuccess'));
+      await refresh();
+    },
+  });
 }
 </script>
 
@@ -37,7 +52,7 @@ function editUser(row: QueryRow) {
           {{ $t('page.system.user.createTitle') }}
         </Button>
       </template>
-      <template #action="{ row }">
+      <template #action="{ row, refresh }">
         <Button size="small" type="link" @click="viewUser(row)">
           {{ $t('page.system.view') }}
         </Button>
@@ -48,6 +63,15 @@ function editUser(row: QueryRow) {
           @click="editUser(row)"
         >
           {{ $t('page.system.edit') }}
+        </Button>
+        <Button
+          v-access:code="'sys:user:delete'"
+          danger
+          size="small"
+          type="link"
+          @click="handleDelete(row, refresh)"
+        >
+          {{ $t('page.system.delete') }}
         </Button>
       </template>
     </AdvancedQueryGrid>

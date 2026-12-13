@@ -38,6 +38,8 @@
   "mode": "模式",
   "general": "通用",
   "language": "语言",
+  "localeChangeTitle": "切换语言",
+  "localeChangeContent": "切换语言需要刷新界面并关闭所有已打开的页签，是否继续？",
   "timezone": "时区",
   "dynamicTitle": "动态标题",
   "watermark": "水印",

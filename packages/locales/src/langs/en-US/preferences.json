@@ -38,6 +38,8 @@
   "mode": "Mode",
   "general": "General",
   "language": "Language",
+  "localeChangeTitle": "Switch Language",
+  "localeChangeContent": "Switching the language requires refreshing the page and closing all open tabs. Continue?",
   "timezone": "Timezone",
   "dynamicTitle": "Dynamic Title",
   "watermark": "Watermark",
