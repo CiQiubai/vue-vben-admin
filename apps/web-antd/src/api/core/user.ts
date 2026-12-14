@@ -1,16 +1,6 @@
 import type { UserInfo } from '@vben/types';
 
-import type { PagedResult, PageParams } from './types';
-
 import { requestClient } from '#/api/request';
-
-export interface UserListItem {
-  email: string;
-  id: number;
-  nickName: string;
-  roles: string[];
-  userName: string;
-}
 
 export interface UserCreateParams {
   email: string;
@@ -98,13 +88,6 @@ export async function updateProfileApi(data: ProfileUpdateParams) {
  */
 export async function changePasswordApi(data: ChangePasswordParams) {
   return requestClient.put('/user/password', data);
-}
-
-/**
- * 获取用户列表
- */
-export async function getUserListApi(params: PageParams) {
-  return requestClient.get<PagedResult<UserListItem>>('/user/list', { params });
 }
 
 /**
