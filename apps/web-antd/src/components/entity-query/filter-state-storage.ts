@@ -1,8 +1,8 @@
 import type {
-  AdvancedFilterState,
   BatchDraft,
   ColumnSetting,
   ConditionRow,
+  EntityFilterState,
   SortSetting,
 } from './filter-expression';
 
@@ -14,7 +14,7 @@ import {
   MAX_SORT_FIELDS,
 } from './filter-expression';
 
-const STORAGE_PREFIX = 'vben:advanced-query:';
+const STORAGE_PREFIX = 'vben:entity-query:';
 
 interface ReadableStorage {
   getItem: (key: string) => null | string;
@@ -33,7 +33,7 @@ function defaultStorage(): Storage | undefined {
   }
 }
 
-/** 按实体隔离高级过滤状态，避免不同列表互相覆盖。 */
+/** 按实体隔离查询过滤状态，避免不同列表互相覆盖。 */
 export function filterStateStorageKey(entity: string): string {
   return `${STORAGE_PREFIX}${entity}`;
 }
@@ -43,7 +43,7 @@ export function loadFilterState(
   entity: string,
   schema: QuerySchema,
   storage: ReadableStorage | undefined = defaultStorage(),
-): AdvancedFilterState {
+): EntityFilterState {
   if (!storage) {
     return createDefaultFilterState(schema);
   }
@@ -63,7 +63,7 @@ export function loadFilterState(
 /** 保存已应用的过滤状态；隐私模式或配额不足时静默失败。 */
 export function saveFilterState(
   entity: string,
-  state: AdvancedFilterState,
+  state: EntityFilterState,
   storage: undefined | WritableStorage = defaultStorage(),
 ): void {
   if (!storage) {
@@ -81,7 +81,7 @@ export function saveFilterState(
 export function restoreFilterState(
   schema: QuerySchema,
   stored: unknown,
-): AdvancedFilterState {
+): EntityFilterState {
   const defaults = createDefaultFilterState(schema);
   if (!isRecord(stored)) {
     return defaults;
@@ -160,14 +160,11 @@ function restoreRows(value: unknown, fieldKeys: Set<string>): ConditionRow[] {
     .map((item) => ({
       field: typeof item.field === 'string' ? item.field : undefined,
       id: typeof item.id === 'string' ? item.id : createConditionRow().id,
-      leftParen: toNonNegativeInteger(item.leftParen),
-      logic: item.logic === 'or' ? 'or' : 'and',
       operator:
         typeof item.operator === 'string'
           ? (item.operator as QueryOperatorName)
           : undefined,
       options: Array.isArray(item.options) ? item.options : undefined,
-      rightParen: toNonNegativeInteger(item.rightParen),
       value: item.value,
     }));
 }
@@ -193,18 +190,8 @@ function restoreBatch(
     return defaults;
   }
 
-  const connectors = fields
-    .slice(0, -1)
-    .map((_, index) =>
-      Array.isArray(value.connectors) && value.connectors[index] === 'or'
-        ? 'or'
-        : 'and',
-    );
-
   return {
-    connectors,
     fields,
-    mode: value.mode === 'row' ? 'row' : 'column',
     rows: value.rows
       .filter((row): row is unknown[] => Array.isArray(row))
       .map((row) => row.slice(0, fields.length)),
@@ -238,12 +225,6 @@ function restoreSorts(value: unknown, fieldKeys: Set<string>): SortSetting[] {
   }
 
   return sorts;
-}
-
-function toNonNegativeInteger(value: unknown): number {
-  return typeof value === 'number' && Number.isInteger(value) && value > 0
-    ? value
-    : 0;
 }
 
 function isRecord(value: unknown): value is Record<string, any> {

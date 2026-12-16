@@ -31,9 +31,6 @@ export type QueryOperatorName =
   | 'notStartsWith'
   | 'startsWith';
 
-/** 过滤分组的连接逻辑。 */
-export type QueryLogic = 'and' | 'or';
-
 export interface QueryFieldOption {
   label: string;
   value: any;
@@ -80,13 +77,6 @@ export interface QueryFilter {
   value?: any;
 }
 
-/** 过滤条件树：条件与子分组按 logic 组合。 */
-export interface QueryFilterGroup {
-  filters?: QueryFilter[];
-  groups?: QueryFilterGroup[];
-  logic: QueryLogic;
-}
-
 export interface QuerySort {
   desc: boolean;
   field: string;
@@ -94,7 +84,8 @@ export interface QuerySort {
 
 export interface QueryParams {
   columns?: string[];
-  filter?: QueryFilterGroup;
+  /** 平铺的过滤条件，全部按 AND 组合。 */
+  filters?: QueryFilter[];
   keyword?: string;
   page?: number;
   pageSize?: number;
@@ -159,18 +150,18 @@ export interface UpdateQueryEntityConfig {
 
 /** 某个实体对当前用户开放的字段描述 */
 export async function getQuerySchemaApi(entity: string) {
-  return requestClient.get<QuerySchema>(`/advanced-query/${entity}/schema`);
+  return requestClient.get<QuerySchema>(`/entity-query/${entity}/schema`);
 }
 
 /** 当前用户可查询的实体 */
 export async function getQueryEntitiesApi() {
-  return requestClient.get<QueryEntityOption[]>('/advanced-query/entities');
+  return requestClient.get<QueryEntityOption[]>('/entity-query/entities');
 }
 
 /** 执行实体查询 */
 export async function queryEntityApi(entity: string, params: QueryParams) {
   return requestClient.post<QueryPageResult>(
-    `/advanced-query/${entity}/query`,
+    `/entity-query/${entity}/query`,
     params,
   );
 }
@@ -183,7 +174,7 @@ export async function getQueryFieldOptionsApi(
   limit = 20,
 ) {
   return requestClient.get<QueryFieldOption[]>(
-    `/advanced-query/${entity}/fields/${field}/options`,
+    `/entity-query/${entity}/fields/${field}/options`,
     { params: { keyword, limit } },
   );
 }

@@ -1,4 +1,13 @@
-import { requestClient } from '#/api/request';
+import {
+  deleteDocumentApi,
+  getDocumentApi,
+  localeToMultilinguals,
+  resolveLocaleText,
+  saveDocumentApi,
+  toLocaleString,
+  updateDocumentApi,
+} from './document';
+import { queryEntityApi } from './entity-query';
 
 export interface PermissionLanguageItem {
   description?: string;
@@ -28,43 +37,68 @@ export interface PermissionDetail {
 }
 
 export interface PermissionUpdateParams {
-  description?: string;
   expression: string;
   id: number;
   name: string;
+  description?: string;
 }
 
-/**
- * 新增权限
- */
 export async function createPermissionApi(data: PermissionCreateParams) {
-  return requestClient.post('/permission/add', data);
+  return saveDocumentApi('permission', {
+    description: toLocaleString(data.description ?? ''),
+    expression: data.expression,
+    name: toLocaleString(data.name),
+  });
 }
 
-/**
- * 获取所有权限，用于选择
- */
 export async function getAllPermissionsApi() {
-  return requestClient.get<PermissionOption[]>('/permission/all');
+  const result = await queryEntityApi('permission', {
+    columns: ['id', 'expression', 'name', 'description'],
+    pageSize: 200,
+    sorts: [{ desc: false, field: 'id' }],
+  });
+  return result.items.map((row) => ({
+    description: row.description,
+    expression: String(row.expression ?? ''),
+    id: Number(row.id),
+    name: String(row.name ?? row.expression ?? ''),
+    multilinguals: [],
+  })) satisfies PermissionOption[];
 }
 
-/**
- * 获取权限详情
- */
 export async function getPermissionDetailApi(id: number | string) {
-  return requestClient.get<PermissionDetail>(`/permission/${id}`);
+  const data = await getDocumentApi('permission', id);
+  const name = resolveLocaleText(data.name, String(data.expression ?? ''));
+  const description = resolveLocaleText(data.description);
+  const nameLocales = localeToMultilinguals(data.name);
+  const descriptionLocales = localeToMultilinguals(data.description);
+  const languages = new Set([
+    ...nameLocales.map((item) => item.language),
+    ...descriptionLocales.map((item) => item.language),
+  ]);
+  return {
+    description,
+    expression: String(data.expression ?? ''),
+    id: data.id,
+    multilinguals: [...languages].map((language) => ({
+      description:
+        descriptionLocales.find((item) => item.language === language)?.name ??
+        '',
+      language,
+      name: nameLocales.find((item) => item.language === language)?.name ?? '',
+    })),
+    name,
+  } satisfies PermissionDetail;
 }
 
-/**
- * 编辑权限
- */
 export async function updatePermissionApi(data: PermissionUpdateParams) {
-  return requestClient.put('/permission/update', data);
+  return updateDocumentApi('permission', data.id, {
+    description: toLocaleString(data.description ?? ''),
+    expression: data.expression,
+    name: toLocaleString(data.name),
+  });
 }
 
-/**
- * 删除权限
- */
 export async function deletePermissionApi(id: number | string) {
-  return requestClient.delete(`/permission/${id}`);
+  return deleteDocumentApi('permission', id);
 }

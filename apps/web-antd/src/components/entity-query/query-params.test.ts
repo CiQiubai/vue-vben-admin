@@ -1,12 +1,10 @@
-import type { QueryField, QueryFilterGroup } from '#/api';
+import type { QueryField } from '#/api';
 
 import { describe, expect, it } from 'vitest';
 
 import {
   buildQuickFilters,
-  combineFilterGroups,
   mergeFilters,
-  normalizeFilterGroup,
   normalizeSort,
   resolveDefaultColumns,
   toQueryParams,
@@ -98,90 +96,6 @@ describe('mergeFilters', () => {
   });
 });
 
-describe('normalizeFilterGroup', () => {
-  it('drops value-less conditions and empty groups', () => {
-    const normalized = normalizeFilterGroup({
-      filters: [
-        { field: 'email', operator: 'contains', value: '' },
-        { field: 'id', operator: 'isNull' },
-      ],
-      groups: [{ filters: [], logic: 'and' }],
-      logic: 'or',
-    });
-
-    expect(normalized).toEqual({
-      filters: [{ field: 'id', operator: 'isNull' }],
-      groups: [],
-      logic: 'or',
-    });
-  });
-
-  it('returns undefined when the group is empty', () => {
-    expect(normalizeFilterGroup({ filters: [], logic: 'and' })).toBeUndefined();
-    expect(normalizeFilterGroup(undefined)).toBeUndefined();
-  });
-
-  it('keeps nested groups', () => {
-    const normalized = normalizeFilterGroup({
-      filters: [],
-      groups: [
-        {
-          filters: [{ field: 'userName', operator: 'equals', value: 'Lee' }],
-          logic: 'or',
-        },
-      ],
-      logic: 'and',
-    });
-
-    expect(normalized?.groups).toHaveLength(1);
-    expect(normalized?.groups?.[0]?.logic).toBe('or');
-  });
-});
-
-describe('combineFilterGroups', () => {
-  it('returns undefined when every group is empty', () => {
-    expect(
-      combineFilterGroups('and', [undefined, { filters: [], logic: 'and' }]),
-    ).toBeUndefined();
-  });
-
-  it('returns a single group directly', () => {
-    const group: QueryFilterGroup = {
-      filters: [{ field: 'id', operator: 'isNull' }],
-      logic: 'or',
-    };
-
-    expect(combineFilterGroups('and', [group])).toEqual({
-      filters: [{ field: 'id', operator: 'isNull' }],
-      groups: [],
-      logic: 'or',
-    });
-  });
-
-  it('wraps multiple groups with the requested logic', () => {
-    expect(
-      combineFilterGroups('and', [
-        { filters: [{ field: 'id', operator: 'isNull' }], logic: 'and' },
-        { filters: [{ field: 'email', operator: 'isNotNull' }], logic: 'or' },
-      ]),
-    ).toEqual({
-      groups: [
-        {
-          filters: [{ field: 'id', operator: 'isNull' }],
-          groups: [],
-          logic: 'and',
-        },
-        {
-          filters: [{ field: 'email', operator: 'isNotNull' }],
-          groups: [],
-          logic: 'or',
-        },
-      ],
-      logic: 'and',
-    });
-  });
-});
-
 describe('toQueryParams', () => {
   it('trims keyword and omits empty collections', () => {
     expect(
@@ -193,71 +107,39 @@ describe('toQueryParams', () => {
     });
   });
 
-  it('maps quick filters into an AND group', () => {
+  it('maps quick filters into a flat filters list', () => {
     const params = toQueryParams({
       page: 1,
       pageSize: 10,
       quickFilters: [{ field: 'userName', operator: 'contains', value: 'lee' }],
     });
 
-    expect(params.filter).toEqual({
-      filters: [{ field: 'userName', operator: 'contains', value: 'lee' }],
-      groups: [],
-      logic: 'and',
-    });
+    expect(params.filters).toEqual([
+      { field: 'userName', operator: 'contains', value: 'lee' },
+    ]);
   });
 
-  it('combines quick filters with the advanced tree using AND', () => {
-    const advanced: QueryFilterGroup = {
+  it('combines quick filters with entity filters as a flat AND list', () => {
+    const params = toQueryParams({
       filters: [
         { field: 'email', operator: 'isNull' },
         { field: 'userName', operator: 'equals', value: 'Lee' },
       ],
-      logic: 'or',
-    };
-
-    const params = toQueryParams({
-      advancedFilter: advanced,
       page: 1,
       pageSize: 10,
       quickFilters: [{ field: 'status', operator: 'equals', value: true }],
     });
 
-    expect(params.filter).toEqual({
-      groups: [
-        {
-          filters: [{ field: 'status', operator: 'equals', value: true }],
-          groups: [],
-          logic: 'and',
-        },
-        {
-          filters: [
-            { field: 'email', operator: 'isNull' },
-            { field: 'userName', operator: 'equals', value: 'Lee' },
-          ],
-          groups: [],
-          logic: 'or',
-        },
-      ],
-      logic: 'and',
-    });
+    expect(params.filters).toEqual([
+      { field: 'status', operator: 'equals', value: true },
+      { field: 'email', operator: 'isNull' },
+      { field: 'userName', operator: 'equals', value: 'Lee' },
+    ]);
   });
 
-  it('keeps an advanced-only filter tree', () => {
-    const params = toQueryParams({
-      advancedFilter: {
-        filters: [{ field: 'email', operator: 'isNull' }],
-        logic: 'or',
-      },
-      page: 1,
-      pageSize: 10,
-    });
-
-    expect(params.filter).toEqual({
-      filters: [{ field: 'email', operator: 'isNull' }],
-      groups: [],
-      logic: 'or',
-    });
+  it('omits filters when empty', () => {
+    const params = toQueryParams({ filters: [], page: 1, pageSize: 10 });
+    expect(params.filters).toBeUndefined();
   });
 });
 

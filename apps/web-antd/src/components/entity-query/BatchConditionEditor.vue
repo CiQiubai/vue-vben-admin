@@ -8,14 +8,14 @@ import { computed, reactive, ref, watch } from 'vue';
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
-import { Button, Checkbox, Radio, Select } from 'ant-design-vue';
+import { Button, Checkbox, Select } from 'ant-design-vue';
 
 import { getQueryFieldOptionsApi } from '#/api';
 
 import ConditionValueInput from './ConditionValueInput.vue';
 import { MAX_BATCH_FIELDS } from './filter-expression';
 
-defineOptions({ name: 'AdvancedQueryBatchCondition' });
+defineOptions({ name: 'EntityQueryBatchCondition' });
 
 const props = defineProps<{
   entity: string;
@@ -37,12 +37,6 @@ const visibleFields = computed(() =>
     .filter((field): field is QueryField => field !== undefined),
 );
 
-const modeHint = computed(() =>
-  batch.value.mode === 'row'
-    ? $t('page.advancedQuery.batchRowHint')
-    : $t('page.advancedQuery.batchColumnHint'),
-);
-
 function fieldOptions(index: number) {
   const current = batch.value.fields[index];
   return filterableFields.value.map((field) => ({
@@ -50,13 +44,6 @@ function fieldOptions(index: number) {
     label: field.label,
     value: field.key,
   }));
-}
-
-function connectorOptions() {
-  return [
-    { label: $t('page.advancedQuery.and'), value: 'and' },
-    { label: $t('page.advancedQuery.or'), value: 'or' },
-  ];
 }
 
 function optionsOf(field?: QueryField) {
@@ -115,10 +102,6 @@ function setFieldAt(index: number, key: string) {
   void loadReferenceOptions(key);
 }
 
-function setConnectorAt(index: number, logic: 'and' | 'or') {
-  batch.value.connectors[index] = logic;
-}
-
 function addField() {
   if (batch.value.fields.length >= MAX_BATCH_FIELDS) {
     return;
@@ -132,7 +115,6 @@ function addField() {
   }
 
   batch.value.fields.push(unused.key);
-  batch.value.connectors.push('and');
   for (const row of batch.value.rows) {
     row.push(undefined);
   }
@@ -145,10 +127,6 @@ function removeField(index: number) {
   }
 
   batch.value.fields.splice(index, 1);
-  batch.value.connectors.splice(Math.max(index - 1, 0), 1);
-  if (batch.value.connectors.length > batch.value.fields.length - 1) {
-    batch.value.connectors.length = batch.value.fields.length - 1;
-  }
   for (const row of batch.value.rows) {
     row.splice(index, 1);
   }
@@ -189,17 +167,6 @@ function clearRows() {
 
 <template>
   <div class="flex h-full flex-col gap-2">
-    <Radio.Group v-model:value="batch.mode" button-style="solid" size="small">
-      <Radio.Button value="column">
-        {{ $t('page.advancedQuery.batchColumn') }}
-      </Radio.Button>
-      <Radio.Button value="row">
-        {{ $t('page.advancedQuery.batchRow') }}
-      </Radio.Button>
-    </Radio.Group>
-
-    <p class="text-muted-foreground text-xs">{{ modeHint }}</p>
-
     <div class="flex flex-wrap items-center gap-1">
       <template v-for="(key, index) in batch.fields" :key="`${key}-${index}`">
         <div class="flex items-center">
@@ -221,15 +188,6 @@ function clearRows() {
             <IconifyIcon icon="lucide:x" class="size-3" />
           </Button>
         </div>
-
-        <Select
-          v-if="index < batch.fields.length - 1"
-          :options="connectorOptions()"
-          :value="batch.connectors[index] ?? 'and'"
-          class="w-20"
-          size="small"
-          @change="(value) => setConnectorAt(index, value as 'and' | 'or')"
-        />
       </template>
 
       <Button
@@ -239,13 +197,13 @@ function clearRows() {
         @click="addField"
       >
         <IconifyIcon icon="lucide:plus" class="mr-1 size-3" />
-        {{ $t('page.advancedQuery.addField') }}
+        {{ $t('page.entityQuery.addField') }}
       </Button>
     </div>
 
     <div class="flex items-center gap-1">
       <Button size="small" type="link" @click="addRow">
-        {{ $t('page.advancedQuery.addRow') }}
+        {{ $t('page.entityQuery.addRow') }}
       </Button>
       <Button
         :disabled="selectedRows.length === 0"
@@ -253,7 +211,7 @@ function clearRows() {
         type="link"
         @click="removeSelectedRows"
       >
-        {{ $t('page.advancedQuery.removeRow') }}
+        {{ $t('page.entityQuery.removeRow') }}
       </Button>
       <Button
         :disabled="batch.rows.length === 0"
@@ -261,7 +219,7 @@ function clearRows() {
         type="link"
         @click="clearRows"
       >
-        {{ $t('page.advancedQuery.reset') }}
+        {{ $t('page.entityQuery.reset') }}
       </Button>
     </div>
 
@@ -271,18 +229,11 @@ function clearRows() {
       >
         <span class="w-5"></span>
         <span
-          v-for="(field, index) in visibleFields"
+          v-for="field in visibleFields"
           :key="field.key"
           class="min-w-0 flex-1"
         >
           {{ field.label }}
-          <span v-if="index < visibleFields.length - 1" class="mx-1">
-            {{
-              batch.connectors[index] === 'or'
-                ? $t('page.advancedQuery.or')
-                : $t('page.advancedQuery.and')
-            }}
-          </span>
         </span>
       </div>
 
@@ -314,7 +265,7 @@ function clearRows() {
         v-if="batch.rows.length === 0"
         class="text-muted-foreground py-6 text-center text-xs"
       >
-        {{ $t('page.advancedQuery.batchEmpty') }}
+        {{ $t('page.entityQuery.batchEmpty') }}
       </div>
     </div>
   </div>

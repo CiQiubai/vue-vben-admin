@@ -208,7 +208,7 @@
       }
     }
   },
-  "advancedQuery": {
+  "entityQuery": {
     "addCondition": "添加条件",
     "addField": "字段",
     "addRow": "增行",
@@ -227,9 +227,9 @@
     "conditionSetting": "条件设置",
     "copyRow": "复制",
     "deleteAll": "全部删除",
-    "dialogTitle": "高级过滤",
+    "dialogTitle": "实体查询过滤",
     "field": "字段",
-    "filters": "高级查询",
+    "filters": "实体查询",
     "listConfig": "列表配置",
     "listConfigHint": "配置字段名称、是否显示在查询与列表默认显示；引用字段展开其文本子列",
     "listConfigSaved": "列表配置已保存",

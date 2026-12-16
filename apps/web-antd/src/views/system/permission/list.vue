@@ -10,7 +10,7 @@ import { $t } from '@vben/locales';
 import { Button, message, Modal } from 'ant-design-vue';
 
 import { deletePermissionApi } from '#/api';
-import AdvancedQueryGrid from '#/components/advanced-query/AdvancedQueryGrid.vue';
+import EntityQueryGrid from '#/components/entity-query/EntityQueryGrid.vue';
 
 defineOptions({ name: 'SystemPermissionList' });
 
@@ -41,7 +41,7 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
 
 <template>
   <Page auto-content-height>
-    <AdvancedQueryGrid
+    <EntityQueryGrid
       entity="permission"
       :title="$t('page.system.permission.list')"
     >
@@ -77,6 +77,6 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
           {{ $t('page.system.delete') }}
         </Button>
       </template>
-    </AdvancedQueryGrid>
+    </EntityQueryGrid>
   </Page>
 </template>

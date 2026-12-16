@@ -133,7 +133,7 @@ const routes: RouteRecordRaw[] = [
           hideInMenu: true,
           icon: 'lucide:sliders-horizontal',
           order: 17,
-          title: $t('page.advancedQuery.listConfig'),
+          title: $t('page.entityQuery.listConfig'),
         },
         name: 'SystemQueryConfigListConfig',
         path: '/system/query-config/list/:entityKey',

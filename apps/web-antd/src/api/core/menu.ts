@@ -1,32 +1,42 @@
 import type { RouteRecordStringComponent } from '@vben/types';
 
+import type { DocumentData } from './document';
+
 import { requestClient } from '#/api/request';
 
-/** 菜单类型：目录、菜单、内嵌、外链 */
+import {
+  deleteDocumentApi,
+  entryIds,
+  getDocumentApi,
+  localeToMultilinguals,
+  resolveLocaleText,
+  saveDocumentApi,
+  toEntryRows,
+  toLocaleString,
+  updateDocumentApi,
+} from './document';
+import { queryEntityApi } from './entity-query';
+import { getAllPermissionsApi } from './permission';
+import { getAllRolesApi } from './role';
+
 export type MenuType = 'catalog' | 'embedded' | 'link' | 'menu';
 
-/** 菜单授权的角色 */
 export interface MenuRoleItem {
   id: number;
   name: string;
 }
 
-/** 菜单授权的权限 */
 export interface MenuPermissionItem {
   expression: string;
   id: number;
   name: string;
 }
 
-/** 菜单的多语言标题 */
 export interface MenuLanguageItem {
-  /** 语言标记，如 zh-CN、en-US */
   language: string;
-  /** 该语言下的菜单标题 */
   name: string;
 }
 
-/** 菜单管理树的节点，字段与后端 Menu 实体一致 */
 export interface MenuListItem {
   affixTab: boolean;
   children: MenuListItem[];
@@ -48,10 +58,8 @@ export interface MenuListItem {
   type: MenuType;
 }
 
-/** 菜单详情 */
 export type MenuDetail = Omit<MenuListItem, 'children'>;
 
-/** 新增菜单参数 */
 export interface MenuCreateParams {
   affixTab: boolean;
   component?: string;
@@ -70,49 +78,161 @@ export interface MenuCreateParams {
   type: MenuType;
 }
 
-/** 编辑菜单参数 */
 export interface MenuUpdateParams extends MenuCreateParams {
   id: number;
 }
 
-/**
- * 获取用户所有菜单
- */
+async function toMenuDetail(
+  data: DocumentData,
+  roles: Array<{ id: number | string; name: string }>,
+  permissions: Array<{ expression: string; id: number | string; name: string }>,
+): Promise<MenuDetail> {
+  const roleIds = entryIds(data, 'roles', 'roleId');
+  const permissionIds = entryIds(data, 'permissions', 'permissionId');
+  const roleMap = new Map(
+    roles.map((item) => [Number(item.id), item.name] as const),
+  );
+  const permissionMap = new Map(
+    permissions.map(
+      (item) =>
+        [
+          Number(item.id),
+          { expression: item.expression, name: item.name },
+        ] as const,
+    ),
+  );
+
+  return {
+    affixTab: Boolean(data.affixTab),
+    component: data.component ?? undefined,
+    hideInMenu: Boolean(data.hideInMenu),
+    icon: data.icon ?? undefined,
+    id: data.id,
+    keepAlive: Boolean(data.keepAlive),
+    multilinguals: localeToMultilinguals(data.title),
+    name: String(data.name ?? ''),
+    parentId:
+      data.parentId === null || data.parentId === undefined
+        ? undefined
+        : Number(data.parentId),
+    path: String(data.path ?? ''),
+    permissions: permissionIds.map((id) => ({
+      expression: permissionMap.get(id)?.expression ?? '',
+      id,
+      name: permissionMap.get(id)?.name ?? '',
+    })),
+    redirect: data.redirect ?? undefined,
+    roles: roleIds.map((id) => ({ id, name: roleMap.get(id) ?? '' })),
+    sort: Number(data.sort ?? 0),
+    status: data.status !== false,
+    title: resolveLocaleText(data.title, String(data.name ?? '')),
+    type: (data.type ?? 'menu') as MenuType,
+  };
+}
+
 export async function getAllMenusApi() {
   return requestClient.get<RouteRecordStringComponent[]>('/menu/all');
 }
 
-/**
- * 获取全部菜单树（含停用），供菜单管理页使用
- */
 export async function getMenuListApi() {
-  return requestClient.get<MenuListItem[]>('/menu/list');
+  const [result, roles, permissions] = await Promise.all([
+    queryEntityApi('menu', {
+      columns: [
+        'id',
+        'parentId',
+        'name',
+        'type',
+        'path',
+        'component',
+        'redirect',
+        'title',
+        'icon',
+        'sort',
+        'hideInMenu',
+        'keepAlive',
+        'affixTab',
+        'status',
+      ],
+      pageSize: 200,
+      sorts: [{ desc: false, field: 'sort' }],
+    }),
+    getAllRolesApi(),
+    getAllPermissionsApi(),
+  ]);
+
+  const details = await Promise.all(
+    result.items.map(async (row) =>
+      toMenuDetail(
+        await getDocumentApi('menu', Number(row.id)),
+        roles,
+        permissions,
+      ),
+    ),
+  );
+  const nodes = new Map(
+    details.map(
+      (item) => [item.id, { ...item, children: [] as MenuListItem[] }] as const,
+    ),
+  );
+  const roots: MenuListItem[] = [];
+
+  for (const item of details.toSorted(
+    (left, right) => left.sort - right.sort || left.id - right.id,
+  )) {
+    const node = nodes.get(item.id);
+    if (!node) {
+      continue;
+    }
+    const parent = item.parentId ? nodes.get(item.parentId) : undefined;
+    if (parent) {
+      parent.children.push(node);
+    } else {
+      roots.push(node);
+    }
+  }
+
+  return roots;
 }
 
-/**
- * 获取菜单详情
- */
 export async function getMenuDetailApi(id: number | string) {
-  return requestClient.get<MenuDetail>(`/menu/${id}`);
+  const [data, roles, permissions] = await Promise.all([
+    getDocumentApi('menu', id),
+    getAllRolesApi(),
+    getAllPermissionsApi(),
+  ]);
+  return await toMenuDetail(data, roles, permissions);
 }
 
-/**
- * 新增菜单
- */
+function toMenuPayload(data: MenuCreateParams) {
+  return {
+    affixTab: data.affixTab,
+    component: data.component ?? null,
+    entries: {
+      permissions: toEntryRows(data.permissionIds, 'permissionId'),
+      roles: toEntryRows(data.roleIds, 'roleId'),
+    },
+    hideInMenu: data.hideInMenu,
+    icon: data.icon ?? null,
+    keepAlive: data.keepAlive,
+    name: data.name,
+    parentId: data.parentId ?? null,
+    path: data.path,
+    redirect: data.redirect ?? null,
+    sort: data.sort,
+    status: data.status,
+    title: toLocaleString(data.title),
+    type: data.type,
+  };
+}
+
 export async function createMenuApi(data: MenuCreateParams) {
-  return requestClient.post('/menu/add', data);
+  return saveDocumentApi('menu', toMenuPayload(data));
 }
 
-/**
- * 编辑菜单
- */
 export async function updateMenuApi(data: MenuUpdateParams) {
-  return requestClient.put('/menu/update', data);
+  return updateDocumentApi('menu', data.id, toMenuPayload(data));
 }
 
-/**
- * 删除菜单
- */
 export async function deleteMenuApi(id: number | string) {
-  return requestClient.delete(`/menu/${id}`);
+  return deleteDocumentApi('menu', id);
 }

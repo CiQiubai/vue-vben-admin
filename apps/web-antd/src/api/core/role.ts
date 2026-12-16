@@ -1,4 +1,13 @@
-import { requestClient } from '#/api/request';
+import {
+  deleteDocumentApi,
+  entryIds,
+  getDocumentApi,
+  saveDocumentApi,
+  toEntryRows,
+  updateDocumentApi,
+} from './document';
+import { queryEntityApi } from './entity-query';
+import { getAllPermissionsApi } from './permission';
 
 export interface RoleOption {
   id: number | string;
@@ -23,37 +32,49 @@ export interface RoleUpdateParams {
   permissionIds: number[];
 }
 
-/**
- * 新增角色
- */
 export async function createRoleApi(data: RoleCreateParams) {
-  return requestClient.post('/role/add', data);
+  return saveDocumentApi('role', {
+    entries: { permissions: toEntryRows(data.permissionIds, 'permissionId') },
+    name: data.name,
+  });
 }
 
-/**
- * 获取所有角色，用于下拉选择
- */
 export async function getAllRolesApi() {
-  return requestClient.get<RoleOption[]>('/role/all');
+  const result = await queryEntityApi('role', {
+    columns: ['id', 'name'],
+    pageSize: 200,
+    sorts: [{ desc: false, field: 'id' }],
+  });
+  return result.items.map((row) => ({
+    id: Number(row.id),
+    name: String(row.name ?? ''),
+  })) satisfies RoleOption[];
 }
 
-/**
- * 获取角色详情
- */
 export async function getRoleDetailApi(id: number | string) {
-  return requestClient.get<RoleDetail>(`/role/${id}`);
+  const data = await getDocumentApi('role', id);
+  const permissionIds = entryIds(data, 'permissions', 'permissionId');
+  const permissions = await getAllPermissionsApi();
+  const names = new Map(
+    permissions.map((item) => [item.id, item.name] as const),
+  );
+  return {
+    id: data.id,
+    name: String(data.name ?? ''),
+    permissionIds,
+    permissionNames: permissionIds
+      .map((permissionId) => names.get(permissionId))
+      .filter(Boolean) as string[],
+  } satisfies RoleDetail;
 }
 
-/**
- * 编辑角色
- */
 export async function updateRoleApi(data: RoleUpdateParams) {
-  return requestClient.put('/role/update', data);
+  return updateDocumentApi('role', data.id, {
+    entries: { permissions: toEntryRows(data.permissionIds, 'permissionId') },
+    name: data.name,
+  });
 }
 
-/**
- * 删除角色
- */
 export async function deleteRoleApi(id: number | string) {
-  return requestClient.delete(`/role/${id}`);
+  return deleteDocumentApi('role', id);
 }

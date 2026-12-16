@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AdvancedFilterState, ColumnSetting } from './filter-expression';
+import type { ColumnSetting, EntityFilterState } from './filter-expression';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { QueryField, QueryRow, QuerySchema } from '#/api';
@@ -13,9 +13,9 @@ import { Button, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getQuerySchemaApi, queryEntityApi } from '#/api';
 
-import AdvancedFilterDialog from './AdvancedFilterDialog.vue';
+import EntityFilterDialog from './EntityFilterDialog.vue';
 import {
-  buildAdvancedFilter,
+  buildEntityFilters,
   countFilterConditions,
   createDefaultFilterState,
 } from './filter-expression';
@@ -26,7 +26,7 @@ import {
   toQueryParams,
 } from './query-params';
 
-defineOptions({ name: 'AdvancedQueryGrid' });
+defineOptions({ name: 'EntityQueryGrid' });
 
 const props = defineProps<{
   entity: string;
@@ -37,19 +37,19 @@ const props = defineProps<{
 const slots = useSlots();
 const schema = ref<QuerySchema>();
 const dialogOpen = ref(false);
-const applied = ref<AdvancedFilterState>(createDefaultFilterState());
+const applied = ref<EntityFilterState>(createDefaultFilterState());
 
 const tableTitle = computed(() => props.title ?? schema.value?.title ?? '');
 
-const advancedFilter = computed(() =>
-  buildAdvancedFilter(
+const entityFilters = computed(() =>
+  buildEntityFilters(
     applied.value.rows,
     applied.value.batch,
     schema.value?.fields ?? [],
   ),
 );
 
-const filterCount = computed(() => countFilterConditions(advancedFilter.value));
+const filterCount = computed(() => countFilterConditions(entityFilters.value));
 
 const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
   formOptions: {
@@ -81,7 +81,7 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
                 }));
 
           const params = toQueryParams({
-            advancedFilter: advancedFilter.value,
+            filters: entityFilters.value,
             keyword: formValues?.keyword,
             page: page?.currentPage,
             pageSize:
@@ -220,10 +220,10 @@ function componentPropsOf(field: QueryField) {
     case 'boolean': {
       return {
         options: [
-          { label: $t('page.advancedQuery.yes'), value: true },
-          { label: $t('page.advancedQuery.no'), value: false },
+          { label: $t('page.entityQuery.yes'), value: true },
+          { label: $t('page.entityQuery.no'), value: false },
         ],
-        placeholder: $t('page.advancedQuery.selectPlaceholder'),
+        placeholder: $t('page.entityQuery.selectPlaceholder'),
       };
     }
     case 'date': {
@@ -241,19 +241,19 @@ function componentPropsOf(field: QueryField) {
       return {
         mode: 'multiple',
         options: field.options ?? [],
-        placeholder: $t('page.advancedQuery.selectPlaceholder'),
+        placeholder: $t('page.entityQuery.selectPlaceholder'),
       };
     }
     case 'reference': {
       return {
         mode: 'multiple',
         options: [],
-        placeholder: $t('page.advancedQuery.selectPlaceholder'),
+        placeholder: $t('page.entityQuery.selectPlaceholder'),
       };
     }
     default: {
       return {
-        placeholder: $t('page.advancedQuery.inputPlaceholder'),
+        placeholder: $t('page.entityQuery.inputPlaceholder'),
       };
     }
   }
@@ -263,7 +263,7 @@ function buildFormatter(field: QueryField) {
   switch (field.type) {
     case 'boolean': {
       return ({ cellValue }: any) =>
-        cellValue ? $t('page.advancedQuery.yes') : $t('page.advancedQuery.no');
+        cellValue ? $t('page.entityQuery.yes') : $t('page.entityQuery.no');
     }
     case 'date': {
       return ({ cellValue }: any) =>
@@ -305,7 +305,7 @@ function widthOf(field: QueryField) {
   }
 }
 
-async function onFilterApply(state: AdvancedFilterState) {
+async function onFilterApply(state: EntityFilterState) {
   applied.value = state;
   saveFilterState(props.entity, state);
   dialogOpen.value = false;
@@ -337,7 +337,7 @@ function refreshGrid() {
               :type="filterCount > 0 ? 'primary' : 'default'"
               @click="dialogOpen = true"
             >
-              {{ $t('page.advancedQuery.filters') }}
+              {{ $t('page.entityQuery.filters') }}
               <span v-if="filterCount > 0">({{ filterCount }})</span>
             </Button>
           </div>
@@ -359,7 +359,7 @@ function refreshGrid() {
       </Grid>
     </div>
 
-    <AdvancedFilterDialog
+    <EntityFilterDialog
       :applied="applied"
       :open="dialogOpen"
       :schema="schema"

@@ -10,7 +10,7 @@ import { $t } from '@vben/locales';
 import { Button, message, Modal } from 'ant-design-vue';
 
 import { deleteUserApi } from '#/api';
-import AdvancedQueryGrid from '#/components/advanced-query/AdvancedQueryGrid.vue';
+import EntityQueryGrid from '#/components/entity-query/EntityQueryGrid.vue';
 
 defineOptions({ name: 'SystemUserList' });
 
@@ -41,7 +41,7 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
 
 <template>
   <Page auto-content-height>
-    <AdvancedQueryGrid entity="user" :title="$t('page.system.user.list')">
+    <EntityQueryGrid entity="user" :title="$t('page.system.user.list')">
       <template #toolbar-tools>
         <Button
           v-access:code="'sys:user:add'"
@@ -74,6 +74,6 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
           {{ $t('page.system.delete') }}
         </Button>
       </template>
-    </AdvancedQueryGrid>
+    </EntityQueryGrid>
   </Page>
 </template>

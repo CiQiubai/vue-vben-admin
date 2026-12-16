@@ -119,7 +119,7 @@ async function toggleShowInQuery(row: QueryEntityConfigItem, checked: boolean) {
           {{ $t('page.system.queryConfig.configure') }}
         </Button>
         <Button size="small" type="link" @click="openListConfig(row)">
-          {{ $t('page.advancedQuery.listConfig') }}
+          {{ $t('page.entityQuery.listConfig') }}
         </Button>
       </template>
     </Grid>

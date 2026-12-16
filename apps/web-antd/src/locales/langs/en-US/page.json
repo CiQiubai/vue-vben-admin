@@ -212,7 +212,7 @@
       }
     }
   },
-  "advancedQuery": {
+  "entityQuery": {
     "addCondition": "Add condition",
     "addField": "Field",
     "addRow": "Add row",
@@ -231,9 +231,9 @@
     "conditionSetting": "Conditions",
     "copyRow": "Copy",
     "deleteAll": "Delete all",
-    "dialogTitle": "Advanced filter",
+    "dialogTitle": "Entity query filter",
     "field": "Field",
-    "filters": "Advanced query",
+    "filters": "Entity query",
     "listConfig": "List config",
     "listConfigHint": "Configure field names, visibility in query and default list columns; reference fields expose their text sub-fields",
     "listConfigSaved": "List configuration saved",

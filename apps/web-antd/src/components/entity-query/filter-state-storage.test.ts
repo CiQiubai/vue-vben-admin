@@ -48,10 +48,7 @@ describe('filterStateStorage', () => {
         {
           field: 'name',
           id: 'row-1',
-          leftParen: 0,
-          logic: 'and' as const,
           operator: 'equals' as const,
-          rightParen: 0,
           value: 'lee',
         },
       ],
@@ -76,9 +73,7 @@ describe('filterStateStorage', () => {
   it('drops settings for fields missing from the current schema', () => {
     const restored = restoreFilterState(schema, {
       batch: {
-        connectors: ['and'],
         fields: ['name', 'removed'],
-        mode: 'column',
         rows: [['lee', 'x']],
       },
       columns: [

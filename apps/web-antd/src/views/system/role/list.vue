@@ -10,7 +10,7 @@ import { $t } from '@vben/locales';
 import { Button, message, Modal } from 'ant-design-vue';
 
 import { deleteRoleApi } from '#/api';
-import AdvancedQueryGrid from '#/components/advanced-query/AdvancedQueryGrid.vue';
+import EntityQueryGrid from '#/components/entity-query/EntityQueryGrid.vue';
 
 defineOptions({ name: 'SystemRoleList' });
 
@@ -41,7 +41,7 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
 
 <template>
   <Page auto-content-height>
-    <AdvancedQueryGrid entity="role" :title="$t('page.system.role.list')">
+    <EntityQueryGrid entity="role" :title="$t('page.system.role.list')">
       <template #toolbar-tools>
         <Button
           v-access:code="'sys:role:add'"
@@ -74,6 +74,6 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
           {{ $t('page.system.delete') }}
         </Button>
       </template>
-    </AdvancedQueryGrid>
+    </EntityQueryGrid>
   </Page>
 </template>

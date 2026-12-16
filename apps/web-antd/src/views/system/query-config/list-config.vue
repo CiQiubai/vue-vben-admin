@@ -46,13 +46,13 @@ const language = computed(() => currentQueryLanguage());
 
 const tabTitle = computed(
   () =>
-    `${$t('page.advancedQuery.listConfig')} · ${entity.value?.label ?? entityKey}`,
+    `${$t('page.entityQuery.listConfig')} · ${entity.value?.label ?? entityKey}`,
 );
 
 const columns = computed(() => [
   {
     key: 'field',
-    title: $t('page.advancedQuery.field'),
+    title: $t('page.entityQuery.field'),
     width: 260,
   },
   {
@@ -102,7 +102,7 @@ async function save() {
       entity.value.entityKey,
       toListConfigPayload(form.value),
     );
-    message.success($t('page.advancedQuery.listConfigSaved'));
+    message.success($t('page.entityQuery.listConfigSaved'));
     await load();
   } finally {
     saving.value = false;
@@ -129,7 +129,7 @@ function fieldLanguage(columnKey: unknown) {
       <Spin v-else :spinning="loading">
         <div class="flex flex-col gap-4">
           <Alert show-icon type="info">
-            {{ $t('page.advancedQuery.listConfigHint') }}
+            {{ $t('page.entityQuery.listConfigHint') }}
           </Alert>
 
           <Table
@@ -148,10 +148,8 @@ function fieldLanguage(columnKey: unknown) {
                   <div class="flex items-center gap-2">
                     <span class="font-medium">{{ record.label }}</span>
                     <Tag>
-{{
-                      $t(`page.advancedQuery.types.${record.type}`)
-                    }}
-</Tag>
+                      {{ $t(`page.entityQuery.types.${record.type}`) }}
+                    </Tag>
                     <Tag v-if="record.isKey" color="processing">
                       {{ $t('page.system.queryConfig.primaryKey') }}
                     </Tag>

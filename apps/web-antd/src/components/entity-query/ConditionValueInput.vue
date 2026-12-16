@@ -7,7 +7,7 @@ import { $t } from '@vben/locales';
 
 import { DatePicker, Input, InputNumber, Select } from 'ant-design-vue';
 
-defineOptions({ name: 'AdvancedQueryConditionValue' });
+defineOptions({ name: 'EntityQueryConditionValue' });
 
 const props = defineProps<{
   field?: QueryField;
@@ -21,8 +21,8 @@ const emit = defineEmits<{
 }>();
 
 const booleanOptions = computed<any[]>(() => [
-  { label: $t('page.advancedQuery.yes'), value: true },
-  { label: $t('page.advancedQuery.no'), value: false },
+  { label: $t('page.entityQuery.yes'), value: true },
+  { label: $t('page.entityQuery.no'), value: false },
 ]);
 
 const noValue = computed(
@@ -60,7 +60,7 @@ function updateRange(index: number, next: any) {
 <template>
   <div class="w-full min-w-0">
     <span v-if="noValue" class="text-muted-foreground text-sm">
-      {{ $t('page.advancedQuery.noValue') }}
+      {{ $t('page.entityQuery.noValue') }}
     </span>
 
     <div v-else-if="isRange" class="flex w-full min-w-0 items-center gap-1">
@@ -146,7 +146,7 @@ function updateRange(index: number, next: any) {
     <Input
       v-else
       v-model:value="value"
-      :placeholder="$t('page.advancedQuery.inputPlaceholder')"
+      :placeholder="$t('page.entityQuery.inputPlaceholder')"
     />
   </div>
 </template>

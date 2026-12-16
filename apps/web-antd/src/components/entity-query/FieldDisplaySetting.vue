@@ -24,7 +24,7 @@ import {
   summarizeColumnSettings,
 } from './column-settings';
 
-defineOptions({ name: 'AdvancedQueryFieldDisplaySetting' });
+defineOptions({ name: 'EntityQueryFieldDisplaySetting' });
 
 const props = defineProps<{
   fields: QueryField[];
@@ -49,17 +49,17 @@ const hiddenCount = computed(() => columns.value.length - visibleCount.value);
 const columnSummary = computed(() => summarizeColumnSettings(columns.value));
 
 const alignOptions = computed(() => [
-  { label: $t('page.advancedQuery.alignDefault'), value: 'default' },
-  { label: $t('page.advancedQuery.alignLeft'), value: 'left' },
-  { label: $t('page.advancedQuery.alignCenter'), value: 'center' },
-  { label: $t('page.advancedQuery.alignRight'), value: 'right' },
+  { label: $t('page.entityQuery.alignDefault'), value: 'default' },
+  { label: $t('page.entityQuery.alignLeft'), value: 'left' },
+  { label: $t('page.entityQuery.alignCenter'), value: 'center' },
+  { label: $t('page.entityQuery.alignRight'), value: 'right' },
 ]);
 
 const alignMenuItems = computed(() => [
-  { key: 'default', label: $t('page.advancedQuery.alignDefault') },
-  { key: 'left', label: $t('page.advancedQuery.alignLeft') },
-  { key: 'center', label: $t('page.advancedQuery.alignCenter') },
-  { key: 'right', label: $t('page.advancedQuery.alignRight') },
+  { key: 'default', label: $t('page.entityQuery.alignDefault') },
+  { key: 'left', label: $t('page.entityQuery.alignLeft') },
+  { key: 'center', label: $t('page.entityQuery.alignCenter') },
+  { key: 'right', label: $t('page.entityQuery.alignRight') },
 ]);
 
 function labelOf(key: string) {
@@ -158,7 +158,7 @@ function toggleAllFixed(checked: boolean) {
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-muted-foreground text-xs">
         {{
-          $t('page.advancedQuery.visibleFields', {
+          $t('page.entityQuery.visibleFields', {
             hidden: hiddenCount,
             visible: visibleCount,
           })
@@ -171,7 +171,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="setVisible(true)"
         >
-          {{ $t('page.advancedQuery.show') }}
+          {{ $t('page.entityQuery.show') }}
         </Button>
         <Button
           :disabled="!activeRow"
@@ -179,7 +179,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="setVisible(false)"
         >
-          {{ $t('page.advancedQuery.hide') }}
+          {{ $t('page.entityQuery.hide') }}
         </Button>
         <Button
           :disabled="!activeRow"
@@ -187,7 +187,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="setFixed(true)"
         >
-          {{ $t('page.advancedQuery.freeze') }}
+          {{ $t('page.entityQuery.freeze') }}
         </Button>
         <Button
           :disabled="!activeRow"
@@ -195,7 +195,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="setFixed(false)"
         >
-          {{ $t('page.advancedQuery.unfreeze') }}
+          {{ $t('page.entityQuery.unfreeze') }}
         </Button>
         <Button
           :disabled="!activeRow || activeIndex() <= 0"
@@ -203,7 +203,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="move(-1)"
         >
-          {{ $t('page.advancedQuery.moveUp') }}
+          {{ $t('page.entityQuery.moveUp') }}
         </Button>
         <Button
           :disabled="!activeRow || activeIndex() >= columns.length - 1"
@@ -211,7 +211,7 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="move(1)"
         >
-          {{ $t('page.advancedQuery.moveDown') }}
+          {{ $t('page.entityQuery.moveDown') }}
         </Button>
         <Button
           :disabled="!activeRow"
@@ -219,11 +219,11 @@ function toggleAllFixed(checked: boolean) {
           type="link"
           @click="openMoveTo"
         >
-          {{ $t('page.advancedQuery.moveTo') }}
+          {{ $t('page.entityQuery.moveTo') }}
         </Button>
         <Dropdown :disabled="!activeRow" trigger="click">
           <Button :disabled="!activeRow" size="small" type="link">
-            {{ $t('page.advancedQuery.align') }}
+            {{ $t('page.entityQuery.align') }}
             <IconifyIcon icon="lucide:chevron-down" class="ml-1 size-3" />
           </Button>
           <template #overlay>
@@ -239,25 +239,25 @@ function toggleAllFixed(checked: boolean) {
         style="grid-template-columns: 40px minmax(140px, 1fr) 120px 96px 96px"
       >
         <span>#</span>
-        <span>{{ $t('page.advancedQuery.field') }}</span>
-        <span>{{ $t('page.advancedQuery.align') }}</span>
+        <span>{{ $t('page.entityQuery.field') }}</span>
+        <span>{{ $t('page.entityQuery.align') }}</span>
         <div class="flex items-center justify-center gap-1">
           <Checkbox
             :checked="columnSummary.allVisible"
             :indeterminate="columnSummary.someVisible"
-            :title="$t('page.advancedQuery.batchToggle')"
+            :title="$t('page.entityQuery.batchToggle')"
             @change="(event) => toggleAllVisible(Boolean(event.target.checked))"
           />
-          <span>{{ $t('page.advancedQuery.showColumn') }}</span>
+          <span>{{ $t('page.entityQuery.showColumn') }}</span>
         </div>
         <div class="flex items-center justify-center gap-1">
           <Checkbox
             :checked="columnSummary.allFixed"
             :indeterminate="columnSummary.someFixed"
-            :title="$t('page.advancedQuery.batchToggle')"
+            :title="$t('page.entityQuery.batchToggle')"
             @change="(event) => toggleAllFixed(Boolean(event.target.checked))"
           />
-          <span>{{ $t('page.advancedQuery.fixedColumn') }}</span>
+          <span>{{ $t('page.entityQuery.fixedColumn') }}</span>
         </div>
       </div>
 
@@ -293,7 +293,7 @@ function toggleAllFixed(checked: boolean) {
 
     <Modal
       v-model:open="moveToOpen"
-      :title="$t('page.advancedQuery.moveTo')"
+      :title="$t('page.entityQuery.moveTo')"
       @ok="applyMoveTo"
     >
       <InputNumber

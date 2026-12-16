@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { AdvancedFilterState } from './filter-expression';
+import type { EntityFilterState } from './filter-expression';
 
 import type { QuerySchema } from '#/api';
 
@@ -18,26 +18,26 @@ import {
   createDefaultFilterState,
 } from './filter-expression';
 
-defineOptions({ name: 'AdvancedQueryFilterDialog' });
+defineOptions({ name: 'EntityQueryFilterDialog' });
 
 const props = defineProps<{
-  applied: AdvancedFilterState;
+  applied: EntityFilterState;
   open: boolean;
   schema?: QuerySchema;
 }>();
 
 const emit = defineEmits<{
-  apply: [state: AdvancedFilterState];
+  apply: [state: EntityFilterState];
   close: [];
 }>();
 
 const activeTab = ref('common');
-const draft = ref<AdvancedFilterState>(createDefaultFilterState());
+const draft = ref<EntityFilterState>(createDefaultFilterState());
 
 const title = computed(() =>
   props.schema?.title
-    ? `${$t('page.advancedQuery.dialogTitle')}-[${props.schema.title}]`
-    : $t('page.advancedQuery.dialogTitle'),
+    ? `${$t('page.entityQuery.dialogTitle')}-[${props.schema.title}]`
+    : $t('page.entityQuery.dialogTitle'),
 );
 
 watch(
@@ -70,12 +70,12 @@ function submit() {
     :open="open"
     :title="title"
     :width="960"
-    wrap-class-name="advanced-filter-modal"
+    wrap-class-name="entity-filter-modal"
     @cancel="emit('close')"
   >
     <div v-if="schema" class="flex h-[540px] flex-col">
       <Tabs v-model:active-key="activeTab" class="min-h-0 flex-1" size="small">
-        <TabPane key="common" :tab="$t('page.advancedQuery.tabCommon')">
+        <TabPane key="common" :tab="$t('page.entityQuery.tabCommon')">
           <div class="h-[470px]">
             <ConditionRowsEditor
               v-model:rows="draft.rows"
@@ -85,7 +85,7 @@ function submit() {
           </div>
         </TabPane>
 
-        <TabPane key="batch" :tab="$t('page.advancedQuery.tabBatch')">
+        <TabPane key="batch" :tab="$t('page.entityQuery.tabBatch')">
           <div class="h-[470px]">
             <BatchConditionEditor
               v-model:batch="draft.batch"
@@ -95,7 +95,7 @@ function submit() {
           </div>
         </TabPane>
 
-        <TabPane key="display" :tab="$t('page.advancedQuery.tabDisplay')">
+        <TabPane key="display" :tab="$t('page.entityQuery.tabDisplay')">
           <div class="h-[470px]">
             <FieldDisplaySetting
               v-model:columns="draft.columns"
@@ -104,7 +104,7 @@ function submit() {
           </div>
         </TabPane>
 
-        <TabPane key="sort" :tab="$t('page.advancedQuery.tabSort')">
+        <TabPane key="sort" :tab="$t('page.entityQuery.tabSort')">
           <div class="h-[470px]">
             <FieldSortSetting
               v-model:sorts="draft.sorts"
@@ -117,11 +117,11 @@ function submit() {
 
       <div class="flex items-center justify-end gap-2 border-t pt-3">
         <Button @click="emit('close')">
-          {{ $t('page.advancedQuery.cancel') }}
+          {{ $t('page.entityQuery.cancel') }}
         </Button>
-        <Button @click="reset">{{ $t('page.advancedQuery.reset') }}</Button>
+        <Button @click="reset">{{ $t('page.entityQuery.reset') }}</Button>
         <Button type="primary" @click="submit">
-          {{ $t('page.advancedQuery.query') }}
+          {{ $t('page.entityQuery.query') }}
         </Button>
       </div>
     </div>

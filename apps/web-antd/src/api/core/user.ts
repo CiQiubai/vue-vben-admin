@@ -2,6 +2,16 @@ import type { UserInfo } from '@vben/types';
 
 import { requestClient } from '#/api/request';
 
+import {
+  deleteDocumentApi,
+  entryIds,
+  getDocumentApi,
+  saveDocumentApi,
+  toEntryRows,
+  updateDocumentApi,
+} from './document';
+import { queryEntityApi } from './entity-query';
+
 export interface UserCreateParams {
   email: string;
   nickName?: string;
@@ -27,7 +37,6 @@ export interface UserUpdateParams {
   roleIds: number[];
 }
 
-/** 当前登录用户的资料 */
 export interface UserProfile {
   email?: string;
   id: number;
@@ -36,70 +45,88 @@ export interface UserProfile {
   userName: string;
 }
 
-/** 修改当前用户资料参数 */
 export interface ProfileUpdateParams {
   email: string;
   nickName?: string;
 }
 
-/** 修改密码参数 */
 export interface ChangePasswordParams {
   newPassword: string;
   oldPassword: string;
 }
 
-/**
- * 新增用户
- */
+async function loadRoleNames(roleIds: number[]) {
+  if (roleIds.length === 0) {
+    return [];
+  }
+
+  const result = await queryEntityApi('role', {
+    columns: ['id', 'name'],
+    pageSize: 200,
+  });
+  const names = new Map(
+    result.items.map(
+      (row) => [Number(row.id), String(row.name ?? '')] as const,
+    ),
+  );
+  return roleIds.map((id) => names.get(id)).filter(Boolean) as string[];
+}
+
 export async function createUserApi(data: UserCreateParams) {
-  return requestClient.post('/user/add', data);
+  return saveDocumentApi('user', {
+    email: data.email,
+    entries: { roles: toEntryRows(data.roleIds, 'roleId') },
+    nickName: data.nickName ?? null,
+    password: data.password,
+    userName: data.userName,
+  });
 }
 
-/**
- * 获取用户详情
- */
 export async function getUserDetailApi(id: number | string) {
-  return requestClient.get<UserDetail>(`/user/${id}`);
+  const data = await getDocumentApi('user', id);
+  const roleIds = entryIds(data, 'roles', 'roleId');
+  const roleNames = await loadRoleNames(roleIds);
+  return {
+    email: data.email,
+    id: data.id,
+    nickName: data.nickName,
+    roleIds,
+    roleNames,
+    userName: String(data.userName ?? ''),
+  } satisfies UserDetail;
 }
 
-/**
- * 获取用户信息
- */
 export async function getUserInfoApi() {
   return requestClient.get<UserInfo>('/user/info');
 }
 
-/**
- * 获取当前登录用户的资料（从数据库读取，改完昵称可立即读回）
- */
 export async function getProfileApi() {
   return requestClient.get<UserProfile>('/user/profile');
 }
 
-/**
- * 修改当前登录用户的资料
- */
 export async function updateProfileApi(data: ProfileUpdateParams) {
   return requestClient.put<UserProfile>('/user/profile', data);
 }
 
-/**
- * 修改当前登录用户的密码
- */
 export async function changePasswordApi(data: ChangePasswordParams) {
   return requestClient.put('/user/password', data);
 }
 
-/**
- * 编辑用户
- */
 export async function updateUserApi(data: UserUpdateParams) {
-  return requestClient.put('/user/update', data);
+  const existing = await getDocumentApi('user', data.id);
+  const payload: Record<string, any> = {
+    email: data.email,
+    entries: { roles: toEntryRows(data.roleIds, 'roleId') },
+    nickName: data.nickName ?? null,
+    phoneNumber: existing.phoneNumber ?? null,
+    userName: existing.userName,
+  };
+  if (data.password) {
+    payload.password = data.password;
+  }
+  return updateDocumentApi('user', data.id, payload);
 }
 
-/**
- * 删除用户
- */
 export async function deleteUserApi(id: number | string) {
-  return requestClient.delete(`/user/${id}`);
+  return deleteDocumentApi('user', id);
 }

@@ -12,7 +12,7 @@ import { Button, Select } from 'ant-design-vue';
 
 import { MAX_SORT_FIELDS } from './filter-expression';
 
-defineOptions({ name: 'AdvancedQueryFieldSortSetting' });
+defineOptions({ name: 'EntityQueryFieldSortSetting' });
 
 const props = defineProps<{
   fields: QueryField[];
@@ -33,8 +33,8 @@ const sortableFields = computed(() =>
 );
 
 const directionOptions = computed(() => [
-  { label: $t('page.advancedQuery.sortAsc'), value: 'asc' },
-  { label: $t('page.advancedQuery.sortDesc'), value: 'desc' },
+  { label: $t('page.entityQuery.sortAsc'), value: 'asc' },
+  { label: $t('page.entityQuery.sortDesc'), value: 'desc' },
 ]);
 
 function fieldOptions(index: number) {
@@ -102,7 +102,7 @@ function onDirectionChange(index: number, value: unknown) {
   <div class="flex h-full flex-col gap-2">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <span class="text-muted-foreground text-xs">
-        {{ $t('page.advancedQuery.sortHint', { max: MAX_SORT_FIELDS }) }}
+        {{ $t('page.entityQuery.sortHint', { max: MAX_SORT_FIELDS }) }}
       </span>
       <div class="flex items-center gap-1">
         <Button
@@ -111,7 +111,7 @@ function onDirectionChange(index: number, value: unknown) {
           type="link"
           @click="addRow"
         >
-          {{ $t('page.advancedQuery.addRow') }}
+          {{ $t('page.entityQuery.addRow') }}
         </Button>
         <Button
           :disabled="!activeRow"
@@ -119,7 +119,7 @@ function onDirectionChange(index: number, value: unknown) {
           type="link"
           @click="removeActiveRow"
         >
-          {{ $t('page.advancedQuery.removeRow') }}
+          {{ $t('page.entityQuery.removeRow') }}
         </Button>
         <Button
           :disabled="!activeRow || activeIndex <= 0"
@@ -127,7 +127,7 @@ function onDirectionChange(index: number, value: unknown) {
           type="link"
           @click="move(-1)"
         >
-          {{ $t('page.advancedQuery.moveUp') }}
+          {{ $t('page.entityQuery.moveUp') }}
         </Button>
         <Button
           :disabled="!activeRow || activeIndex >= sorts.length - 1"
@@ -135,7 +135,7 @@ function onDirectionChange(index: number, value: unknown) {
           type="link"
           @click="move(1)"
         >
-          {{ $t('page.advancedQuery.moveDown') }}
+          {{ $t('page.entityQuery.moveDown') }}
         </Button>
       </div>
     </div>
@@ -146,8 +146,8 @@ function onDirectionChange(index: number, value: unknown) {
         style="grid-template-columns: 40px minmax(180px, 1fr) 140px 32px"
       >
         <span>#</span>
-        <span>{{ $t('page.advancedQuery.field') }}</span>
-        <span>{{ $t('page.advancedQuery.sortType') }}</span>
+        <span>{{ $t('page.entityQuery.field') }}</span>
+        <span>{{ $t('page.entityQuery.sortType') }}</span>
         <span></span>
       </div>
 
@@ -183,14 +183,14 @@ function onDirectionChange(index: number, value: unknown) {
         v-if="sorts.length === 0"
         class="text-muted-foreground flex flex-col items-center gap-1 py-6 text-center text-xs"
       >
-        <span>{{ $t('page.advancedQuery.sortEmpty') }}</span>
+        <span>{{ $t('page.entityQuery.sortEmpty') }}</span>
         <Button
           :disabled="sortableFields.length === 0"
           size="small"
           type="link"
           @click="addRow"
         >
-          {{ $t('page.advancedQuery.addRow') }}
+          {{ $t('page.entityQuery.addRow') }}
         </Button>
       </div>
     </div>

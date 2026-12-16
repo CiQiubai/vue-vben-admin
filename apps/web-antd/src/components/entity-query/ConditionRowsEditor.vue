@@ -15,7 +15,7 @@ import { getQueryFieldOptionsApi } from '#/api';
 import ConditionValueInput from './ConditionValueInput.vue';
 import { createConditionRow } from './filter-expression';
 
-defineOptions({ name: 'AdvancedQueryConditionRows' });
+defineOptions({ name: 'EntityQueryConditionRows' });
 
 const props = defineProps<{
   entity: string;
@@ -36,34 +36,13 @@ const fieldOptions = computed(() =>
     .map((field) => ({ label: field.label, value: field.key })),
 );
 
-const logicOptions = computed(() => [
-  { label: $t('page.advancedQuery.and'), value: 'and' },
-  { label: $t('page.advancedQuery.or'), value: 'or' },
-]);
-
-const PAREN_DEPTHS = [0, 1, 2, 3];
-
-const leftParenOptions = PAREN_DEPTHS.map((depth) => ({
-  label: depth === 0 ? '—' : '('.repeat(depth),
-  value: depth,
-}));
-
-const rightParenOptions = PAREN_DEPTHS.map((depth) => ({
-  label: depth === 0 ? '—' : ')'.repeat(depth),
-  value: depth,
-}));
-
-function parenCount(value: unknown) {
-  return Math.min(Math.max(Number(value) || 0, 0), 3);
-}
-
 function fieldOf(row: ConditionRow) {
   return props.fields.find((field) => field.key === row.field);
 }
 
 function operatorOptions(row: ConditionRow) {
   return (fieldOf(row)?.operators ?? []).map((operator) => ({
-    label: $t(`page.advancedQuery.operator.${operator}`),
+    label: $t(`page.entityQuery.operator.${operator}`),
     value: operator,
   }));
 }
@@ -158,14 +137,14 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
   <div class="flex h-full flex-col">
     <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
       <span class="text-sm font-medium">
-        {{ $t('page.advancedQuery.conditionSetting') }}
+        {{ $t('page.entityQuery.conditionSetting') }}
       </span>
       <div class="flex items-center gap-1">
         <Button size="small" type="link" @click="clearAll">
-          {{ $t('page.advancedQuery.deleteAll') }}
+          {{ $t('page.entityQuery.deleteAll') }}
         </Button>
         <Button size="small" type="link" @click="addRow">
-          {{ $t('page.advancedQuery.addRow') }}
+          {{ $t('page.entityQuery.addRow') }}
         </Button>
         <Button
           :disabled="!hasActiveRow"
@@ -173,7 +152,7 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
           type="link"
           @click="insertRow"
         >
-          {{ $t('page.advancedQuery.insertRow') }}
+          {{ $t('page.entityQuery.insertRow') }}
         </Button>
         <Button
           :disabled="!hasActiveRow"
@@ -181,7 +160,7 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
           type="link"
           @click="copyRow"
         >
-          {{ $t('page.advancedQuery.copyRow') }}
+          {{ $t('page.entityQuery.copyRow') }}
         </Button>
       </div>
     </div>
@@ -189,18 +168,11 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
     <div class="text-muted-foreground min-h-0 flex-1 overflow-auto text-xs">
       <div
         class="bg-muted/60 grid items-center gap-2 rounded-sm px-2 py-1 font-medium"
-        style="
-          grid-template-columns:
-            64px 180px 128px minmax(160px, 1fr)
-            64px 88px 32px;
-        "
+        style="grid-template-columns: 180px 128px minmax(160px, 1fr) 32px"
       >
-        <span>{{ $t('page.advancedQuery.leftParen') }}</span>
-        <span>{{ $t('page.advancedQuery.field') }}</span>
-        <span>{{ $t('page.advancedQuery.operatorLabel') }}</span>
-        <span>{{ $t('page.advancedQuery.value') }}</span>
-        <span>{{ $t('page.advancedQuery.rightParen') }}</span>
-        <span>{{ $t('page.advancedQuery.logic') }}</span>
+        <span>{{ $t('page.entityQuery.field') }}</span>
+        <span>{{ $t('page.entityQuery.operatorLabel') }}</span>
+        <span>{{ $t('page.entityQuery.value') }}</span>
         <span></span>
       </div>
 
@@ -209,23 +181,12 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
         :key="row.id"
         class="grid cursor-pointer items-center gap-2 border-b px-2 py-1.5 text-sm"
         :class="row.id === activeId ? 'bg-primary/5' : ''"
-        style="
-          grid-template-columns:
-            64px 180px 128px minmax(160px, 1fr)
-            64px 88px 32px;
-        "
+        style="grid-template-columns: 180px 128px minmax(160px, 1fr) 32px"
         @click="activeId = row.id"
       >
         <Select
-          :options="leftParenOptions"
-          :value="row.leftParen"
-          size="small"
-          @change="(value) => (row.leftParen = parenCount(value))"
-        />
-
-        <Select
           :options="fieldOptions"
-          :placeholder="$t('page.advancedQuery.field')"
+          :placeholder="$t('page.entityQuery.field')"
           :value="row.field"
           option-filter-prop="label"
           show-search
@@ -235,7 +196,7 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
 
         <Select
           :options="operatorOptions(row)"
-          :placeholder="$t('page.advancedQuery.operatorLabel')"
+          :placeholder="$t('page.entityQuery.operatorLabel')"
           :value="row.operator"
           size="small"
           @change="(value) => onOperatorChange(row, value as QueryOperatorName)"
@@ -247,20 +208,6 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
           :operator="row.operator"
           :options="row.options"
           @update:model-value="(value) => (row.value = value)"
-        />
-
-        <Select
-          :options="rightParenOptions"
-          :value="row.rightParen"
-          size="small"
-          @change="(value) => (row.rightParen = parenCount(value))"
-        />
-
-        <Select
-          :options="logicOptions"
-          :value="row.logic"
-          size="small"
-          @change="(value) => (row.logic = value as 'and' | 'or')"
         />
 
         <Button danger size="small" type="text" @click.stop="removeRow(row)">
@@ -275,7 +222,7 @@ function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {
         @click="addRow"
       >
         <IconifyIcon icon="lucide:plus" class="mr-1 size-4" />
-        {{ $t('page.advancedQuery.addCondition') }}
+        {{ $t('page.entityQuery.addCondition') }}
       </Button>
     </div>
   </div>

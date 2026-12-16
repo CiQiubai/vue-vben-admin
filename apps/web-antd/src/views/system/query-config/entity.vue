@@ -147,7 +147,7 @@ function fieldLanguage(columnKey: unknown) {
                   </div>
                 </template>
                 <template v-else-if="column.key === 'type'">
-                  <Tag>{{ $t(`page.advancedQuery.types.${record.type}`) }}</Tag>
+                  <Tag>{{ $t(`page.entityQuery.types.${record.type}`) }}</Tag>
                 </template>
                 <template v-else-if="column.key === 'isKey'">
                   <Tag v-if="record.isKey" color="processing">
