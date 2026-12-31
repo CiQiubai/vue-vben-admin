@@ -10,26 +10,26 @@ import { queryEntityApi } from './entity-query';
 import { getAllPermissionsApi } from './permission';
 
 export interface RoleOption {
-  id: number | string;
+  id: string;
   name: string;
 }
 
 export interface RoleCreateParams {
   name: string;
-  permissionIds: number[];
+  permissionIds: string[];
 }
 
 export interface RoleDetail {
-  id: number;
+  id: string;
   name: string;
-  permissionIds: number[];
+  permissionIds: string[];
   permissionNames: string[];
 }
 
 export interface RoleUpdateParams {
-  id: number;
+  id: string;
   name: string;
-  permissionIds: number[];
+  permissionIds: string[];
 }
 
 export async function createRoleApi(data: RoleCreateParams) {
@@ -46,7 +46,7 @@ export async function getAllRolesApi() {
     sorts: [{ desc: false, field: 'id' }],
   });
   return result.items.map((row) => ({
-    id: Number(row.id),
+    id: String(row.id),
     name: String(row.name ?? ''),
   })) satisfies RoleOption[];
 }

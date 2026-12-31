@@ -22,13 +22,13 @@ import { getAllRolesApi } from './role';
 export type MenuType = 'catalog' | 'embedded' | 'link' | 'menu';
 
 export interface MenuRoleItem {
-  id: number;
+  id: string;
   name: string;
 }
 
 export interface MenuPermissionItem {
   expression: string;
-  id: number;
+  id: string;
   name: string;
 }
 
@@ -43,11 +43,11 @@ export interface MenuListItem {
   component?: string;
   hideInMenu: boolean;
   icon?: string;
-  id: number;
+  id: string;
   keepAlive: boolean;
   multilinguals: MenuLanguageItem[];
   name: string;
-  parentId?: number;
+  parentId?: string;
   path: string;
   permissions: MenuPermissionItem[];
   redirect?: string;
@@ -67,11 +67,11 @@ export interface MenuCreateParams {
   icon?: string;
   keepAlive: boolean;
   name: string;
-  parentId?: number;
+  parentId?: string;
   path: string;
-  permissionIds: number[];
+  permissionIds: string[];
   redirect?: string;
-  roleIds: number[];
+  roleIds: string[];
   sort: number;
   status: boolean;
   title: string;
@@ -79,7 +79,7 @@ export interface MenuCreateParams {
 }
 
 export interface MenuUpdateParams extends MenuCreateParams {
-  id: number;
+  id: string;
 }
 
 async function toMenuDetail(
@@ -90,13 +90,13 @@ async function toMenuDetail(
   const roleIds = entryIds(data, 'roles', 'roleId');
   const permissionIds = entryIds(data, 'permissions', 'permissionId');
   const roleMap = new Map(
-    roles.map((item) => [Number(item.id), item.name] as const),
+    roles.map((item) => [String(item.id), item.name] as const),
   );
   const permissionMap = new Map(
     permissions.map(
       (item) =>
         [
-          Number(item.id),
+          String(item.id),
           { expression: item.expression, name: item.name },
         ] as const,
     ),
@@ -114,7 +114,7 @@ async function toMenuDetail(
     parentId:
       data.parentId === null || data.parentId === undefined
         ? undefined
-        : Number(data.parentId),
+        : String(data.parentId),
     path: String(data.path ?? ''),
     permissions: permissionIds.map((id) => ({
       expression: permissionMap.get(id)?.expression ?? '',
@@ -163,7 +163,7 @@ export async function getMenuListApi() {
   const details = await Promise.all(
     result.items.map(async (row) =>
       toMenuDetail(
-        await getDocumentApi('menu', Number(row.id)),
+        await getDocumentApi('menu', String(row.id)),
         roles,
         permissions,
       ),
@@ -177,7 +177,7 @@ export async function getMenuListApi() {
   const roots: MenuListItem[] = [];
 
   for (const item of details.toSorted(
-    (left, right) => left.sort - right.sort || left.id - right.id,
+    (left, right) => left.sort - right.sort || compareIds(left.id, right.id),
   )) {
     const node = nodes.get(item.id);
     if (!node) {
@@ -192,6 +192,14 @@ export async function getMenuListApi() {
   }
 
   return roots;
+}
+
+function compareIds(left: string, right: string): number {
+  if (left.length !== right.length) {
+    return left.length - right.length;
+  }
+
+  return left.localeCompare(right);
 }
 
 export async function getMenuDetailApi(id: number | string) {

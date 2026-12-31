@@ -17,7 +17,7 @@ export interface PermissionLanguageItem {
 
 export interface PermissionOption {
   expression: string;
-  id: number | string;
+  id: string;
   multilinguals?: PermissionLanguageItem[];
   name: string;
 }
@@ -31,14 +31,14 @@ export interface PermissionCreateParams {
 export interface PermissionDetail {
   description?: string;
   expression: string;
-  id: number;
+  id: string;
   multilinguals?: PermissionLanguageItem[];
   name: string;
 }
 
 export interface PermissionUpdateParams {
   expression: string;
-  id: number;
+  id: string;
   name: string;
   description?: string;
 }
@@ -60,7 +60,7 @@ export async function getAllPermissionsApi() {
   return result.items.map((row) => ({
     description: row.description,
     expression: String(row.expression ?? ''),
-    id: Number(row.id),
+    id: String(row.id),
     name: String(row.name ?? row.expression ?? ''),
     multilinguals: [],
   })) satisfies PermissionOption[];

@@ -71,8 +71,8 @@ async function loadOptions() {
   ]);
 
   // 「新增下级」入口通过 query 传入父级 id，父级选项就绪后再回填。
-  const parentId = Number(route.query.parentId);
-  if (Number.isInteger(parentId) && parentId > 0) {
+  const parentId = route.query.parentId;
+  if (typeof parentId === 'string' && /^[1-9]\d*$/.test(parentId)) {
     await formApi.setValues({ parentId });
   }
 }

@@ -24,7 +24,7 @@ function createDetail(overrides: Partial<MenuDetail> = {}): MenuDetail {
     affixTab: false,
     component: '/system/user/list',
     hideInMenu: false,
-    id: 1,
+    id: '1',
     keepAlive: false,
     multilinguals: [],
     name: 'SystemUser',
@@ -90,14 +90,14 @@ describe('toMenuPayload', () => {
       roleIds: [1, '1', 2, 0, -1, null],
     });
 
-    expect(payload.roleIds).toEqual([1, 2]);
-    expect(payload.permissionIds).toEqual([3, 4]);
+    expect(payload.roleIds).toEqual(['1', '2']);
+    expect(payload.permissionIds).toEqual(['3', '4']);
   });
 });
 
 describe('toIdArray', () => {
   it('drops invalid values and defaults to an empty array', () => {
-    expect(toIdArray([1, '2', 2, 0, -1, null, 'x'])).toEqual([1, 2]);
+    expect(toIdArray([1, '2', 2, 0, -1, null, 'x'])).toEqual(['1', '2']);
     expect(toIdArray(undefined)).toEqual([]);
   });
 });
@@ -123,13 +123,13 @@ describe('toMenuFormValues', () => {
   it('restores role and permission ids', () => {
     const values = toMenuFormValues(
       createDetail({
-        permissions: [{ expression: 'sys:user:list', id: 3, name: '列表' }],
-        roles: [{ id: 2, name: 'Admin' }],
+        permissions: [{ expression: 'sys:user:list', id: '3', name: '列表' }],
+        roles: [{ id: '2', name: 'Admin' }],
       }),
     );
 
-    expect(values.roleIds).toEqual([2]);
-    expect(values.permissionIds).toEqual([3]);
+    expect(values.roleIds).toEqual(['2']);
+    expect(values.permissionIds).toEqual(['3']);
   });
 });
 

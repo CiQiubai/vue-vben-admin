@@ -45,7 +45,7 @@ const [Form, formApi] = useVbenForm({
     formItemClass: 'col-span-1',
   },
   handleSubmit: async (values) => {
-    await updateMenuApi({ ...toMenuPayload(values), id: Number(id) });
+    await updateMenuApi({ ...toMenuPayload(values), id: String(id) });
     message.success($t('page.system.menu.updateSuccess'));
     await router.push('/system/menu');
   },
@@ -68,7 +68,7 @@ async function loadDetail() {
     await formApi.updateSchema([
       {
         componentProps: {
-          treeData: buildParentOptions(menus, Number(id)),
+          treeData: buildParentOptions(menus, String(id)),
         },
         fieldName: 'parentId',
       },

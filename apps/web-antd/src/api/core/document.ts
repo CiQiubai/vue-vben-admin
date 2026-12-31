@@ -11,7 +11,7 @@ export type LocaleStringValue =
 export interface DocumentData {
   [key: string]: any;
   entries?: Record<string, any[]>;
-  id: number;
+  id: string;
 }
 
 export interface DocumentFieldSchema {
@@ -38,7 +38,7 @@ export interface DocumentSchema {
   displayName: string;
   enableEdit: boolean;
   enableQuery: boolean;
-  id: number;
+  id: string;
   key: string;
   kind: string;
   mainEntity: DocumentEntitySchema;
@@ -97,23 +97,39 @@ export function localeToMultilinguals(
   return result;
 }
 
+export function toIdString(value: unknown): string | undefined {
+  if (typeof value === 'string' && /^[1-9]\d*$/.test(value)) {
+    return value;
+  }
+
+  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
+    return String(value);
+  }
+
+  return undefined;
+}
+
 export function entryIds(
   data: DocumentData,
   entryKey: string,
   fieldKey: string,
-): number[] {
+): string[] {
   return (data.entries?.[entryKey] ?? [])
-    .map((row: any) => Number(row?.[fieldKey]))
-    .filter((id: number) => Number.isInteger(id) && id > 0);
+    .map((row: any) => toIdString(row?.[fieldKey]))
+    .filter((id: string | undefined): id is string => Boolean(id));
 }
 
 export function toEntryRows(
-  ids: number[],
+  ids: string[],
   fieldKey: string,
-): Array<Record<string, number>> {
-  return [...new Set(ids)]
-    .filter((id) => Number.isInteger(id) && id > 0)
-    .map((id) => ({ [fieldKey]: id }));
+): Array<Record<string, string>> {
+  return [
+    ...new Set(
+      ids
+        .map((id) => toIdString(id))
+        .filter((id: string | undefined): id is string => Boolean(id)),
+    ),
+  ].map((id) => ({ [fieldKey]: id }));
 }
 
 export async function getDocumentSchemaApi(key: string) {
@@ -128,7 +144,7 @@ export async function saveDocumentApi(
   key: string,
   data: Partial<DocumentData>,
 ) {
-  return requestClient.post<{ id: number }>(`/documents/${key}`, data);
+  return requestClient.post<{ id: string }>(`/documents/${key}`, data);
 }
 
 export async function updateDocumentApi(
@@ -136,7 +152,7 @@ export async function updateDocumentApi(
   id: number | string,
   data: Partial<DocumentData>,
 ) {
-  return requestClient.put<{ id: number }>(`/documents/${key}/${id}`, data);
+  return requestClient.put<{ id: string }>(`/documents/${key}/${id}`, data);
 }
 
 export async function deleteDocumentApi(key: string, id: number | string) {

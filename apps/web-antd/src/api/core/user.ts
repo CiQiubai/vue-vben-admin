@@ -16,30 +16,30 @@ export interface UserCreateParams {
   email: string;
   nickName?: string;
   password: string;
-  roleIds: number[];
+  roleIds: string[];
   userName: string;
 }
 
 export interface UserDetail {
   email?: string;
-  id: number;
+  id: string;
   nickName?: string;
-  roleIds: number[];
+  roleIds: string[];
   roleNames: string[];
   userName: string;
 }
 
 export interface UserUpdateParams {
   email: string;
-  id: number;
+  id: string;
   nickName?: string;
   password?: string;
-  roleIds: number[];
+  roleIds: string[];
 }
 
 export interface UserProfile {
   email?: string;
-  id: number;
+  id: string;
   nickName?: string;
   roles: string[];
   userName: string;
@@ -55,7 +55,7 @@ export interface ChangePasswordParams {
   oldPassword: string;
 }
 
-async function loadRoleNames(roleIds: number[]) {
+async function loadRoleNames(roleIds: string[]) {
   if (roleIds.length === 0) {
     return [];
   }
@@ -66,7 +66,7 @@ async function loadRoleNames(roleIds: number[]) {
   });
   const names = new Map(
     result.items.map(
-      (row) => [Number(row.id), String(row.name ?? '')] as const,
+      (row) => [String(row.id), String(row.name ?? '')] as const,
     ),
   );
   return roleIds.map((id) => names.get(id)).filter(Boolean) as string[];

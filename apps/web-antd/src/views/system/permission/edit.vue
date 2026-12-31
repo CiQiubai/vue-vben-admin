@@ -37,7 +37,7 @@ const [Form, formApi] = useVbenForm({
     await updatePermissionApi({
       description: values.description,
       expression: values.expression,
-      id: Number(id),
+      id: String(id),
       name: values.name,
     });
     message.success($t('page.system.permission.updateSuccess'));

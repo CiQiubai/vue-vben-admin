@@ -32,7 +32,7 @@ const [Form, formApi] = useVbenForm({
   },
   handleSubmit: async (values) => {
     await updateRoleApi({
-      id: Number(id),
+      id: String(id),
       name: values.name,
       permissionIds: values.permissionIds ?? [],
     });

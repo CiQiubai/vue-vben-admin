@@ -18,7 +18,7 @@ export { normalizeLanguage };
 export interface MenuParentOption {
   children?: MenuParentOption[];
   label: string;
-  value: number;
+  value: string;
 }
 
 /**
@@ -47,7 +47,7 @@ export function resolveMenuTitle(
 export function toRoleOptions(
   roles: Array<{ id: number | string; name: string }>,
 ) {
-  return roles.map((role) => ({ label: role.name, value: Number(role.id) }));
+  return roles.map((role) => ({ label: role.name, value: String(role.id) }));
 }
 
 /** 权限多选选项，显示名称与表达式 */
@@ -69,7 +69,7 @@ export function toPermissionOptions(
       permission.multilinguals,
       'name',
     )} (${permission.expression})`,
-    value: Number(permission.id),
+    value: String(permission.id),
   }));
 }
 
@@ -88,7 +88,7 @@ export function menuTypeOptions(): { label: string; value: MenuType }[] {
  */
 export function buildParentOptions(
   items: MenuListItem[],
-  excludeId?: number,
+  excludeId?: string,
 ): MenuParentOption[] {
   return items
     .filter((item) => item.id !== excludeId)
@@ -100,16 +100,32 @@ export function buildParentOptions(
 }
 
 /**
- * 把多选值规整成正整数 id 数组，去重并剔除无效值。
+ * 把多选值规整成正整数 id 字符串数组，去重并剔除无效值。
  */
-export function toIdArray(value: unknown): number[] {
+export function toIdArray(value: unknown): string[] {
   if (!Array.isArray(value)) {
     return [];
   }
 
   return [
     ...new Set(
-      value.map(Number).filter((id) => Number.isInteger(id) && id > 0),
+      value
+        .map((item) => {
+          if (typeof item === 'string' && /^[1-9]\d*$/.test(item)) {
+            return item;
+          }
+
+          if (
+            typeof item === 'number' &&
+            Number.isSafeInteger(item) &&
+            item > 0
+          ) {
+            return String(item);
+          }
+
+          return undefined;
+        })
+        .filter((id): id is string => Boolean(id)),
     ),
   ];
 }
