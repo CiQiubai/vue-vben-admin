@@ -39,14 +39,6 @@ export function normalizeLanguage(language?: string): string | undefined {
   return undefined;
 }
 
-/** 语言下拉选项，语言名用其母语书写，便于任何界面语言下识别 */
-export function languageOptions(): { label: string; value: string }[] {
-  return [
-    { label: '简体中文', value: 'zh-CN' },
-    { label: 'English', value: 'en-US' },
-  ];
-}
-
 /**
  * 按语言解析多语言文案：命中当前语言且非空时优先展示，否则回退到基础文案。
  */

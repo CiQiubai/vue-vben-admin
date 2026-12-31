@@ -14,37 +14,6 @@ export interface DocumentData {
   id: string;
 }
 
-export interface DocumentFieldSchema {
-  columnName?: string;
-  defaultValue?: string;
-  displayName: string;
-  fieldType: string;
-  isRequired: boolean;
-  key: string;
-  maxLength?: number;
-}
-
-export interface DocumentEntitySchema {
-  displayName: string;
-  entries: DocumentEntitySchema[];
-  fields: DocumentFieldSchema[];
-  key: string;
-  level: number;
-  tableName: string;
-}
-
-export interface DocumentSchema {
-  codeField?: string;
-  displayName: string;
-  enableEdit: boolean;
-  enableQuery: boolean;
-  id: string;
-  key: string;
-  kind: string;
-  mainEntity: DocumentEntitySchema;
-  nameField?: string;
-}
-
 const LCID_BY_LANGUAGE: Record<string, number> = {
   'en-US': 1033,
   'zh-CN': 2052,
@@ -130,10 +99,6 @@ export function toEntryRows(
         .filter((id: string | undefined): id is string => Boolean(id)),
     ),
   ].map((id) => ({ [fieldKey]: id }));
-}
-
-export async function getDocumentSchemaApi(key: string) {
-  return requestClient.get<DocumentSchema>(`/documents/${key}/schema`);
 }
 
 export async function getDocumentApi(key: string, id: number | string) {
