@@ -14,18 +14,14 @@ export interface DocumentData {
   id: string;
 }
 
-const LCID_BY_LANGUAGE: Record<string, number> = {
-  'en-US': 1033,
-  'zh-CN': 2052,
-};
+const DEFAULT_LANGUAGE = 'zh-CN';
 
-export function currentLcid(): number {
-  const language = i18n.global.locale.value || 'zh-CN';
-  return LCID_BY_LANGUAGE[language] ?? 2052;
+export function currentLanguage(): string {
+  return i18n.global.locale.value || DEFAULT_LANGUAGE;
 }
 
 export function toLocaleString(value: string): Record<string, string> {
-  return { [String(currentLcid())]: value };
+  return { [currentLanguage()]: value };
 }
 
 export function resolveLocaleText(
@@ -41,9 +37,9 @@ export function resolveLocaleText(
   }
 
   return (
-    value[String(currentLcid())] ??
-    value['2052'] ??
-    value['1033'] ??
+    value[currentLanguage()] ??
+    value['zh-CN'] ??
+    value['en-US'] ??
     Object.values(value).find((item) => typeof item === 'string' && item) ??
     fallback
   );
@@ -57,11 +53,11 @@ export function localeToMultilinguals(
   }
 
   const result: Array<{ language: string; name: string }> = [];
-  if (value['2052']) {
-    result.push({ language: 'zh-CN', name: value['2052'] });
+  if (value['zh-CN']) {
+    result.push({ language: 'zh-CN', name: value['zh-CN'] });
   }
-  if (value['1033']) {
-    result.push({ language: 'en-US', name: value['1033'] });
+  if (value['en-US']) {
+    result.push({ language: 'en-US', name: value['en-US'] });
   }
   return result;
 }
