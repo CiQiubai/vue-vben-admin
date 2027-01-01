@@ -1,20 +1,20 @@
 import type { RouteRecordStringComponent } from '@vben/types';
 
-import type { DocumentData } from './document';
+import type { EntityData } from './entity';
 
 import { requestClient } from '#/api/request';
 
 import {
-  deleteDocumentApi,
+  deleteEntityApi,
   entryIds,
-  getDocumentApi,
+  getEntityApi,
   localeToMultilinguals,
   resolveLocaleText,
-  saveDocumentApi,
+  saveEntityApi,
   toEntryRows,
   toLocaleString,
-  updateDocumentApi,
-} from './document';
+  updateEntityApi,
+} from './entity';
 import { getAllPermissionsApi } from './permission';
 import { getAllRolesApi } from './role';
 
@@ -57,7 +57,7 @@ export interface MenuListItem {
   type: MenuType;
 }
 
-/** 菜单详情：来自文档接口，保留授权 id 供编辑表单回填。 */
+/** 菜单详情：来自实体接口，保留授权 id 供编辑表单回填。 */
 export interface MenuDetail {
   affixTab: boolean;
   component?: string;
@@ -101,7 +101,7 @@ export interface MenuUpdateParams extends MenuCreateParams {
 }
 
 async function toMenuDetail(
-  data: DocumentData,
+  data: EntityData,
   roles: Array<{ id: number | string; name: string }>,
   permissions: Array<{ expression: string; id: number | string; name: string }>,
 ): Promise<MenuDetail> {
@@ -158,7 +158,7 @@ export async function getMenuListApi() {
 
 export async function getMenuDetailApi(id: number | string) {
   const [data, roles, permissions] = await Promise.all([
-    getDocumentApi('menu', id),
+    getEntityApi('menu', id),
     getAllRolesApi(),
     getAllPermissionsApi(),
   ]);
@@ -186,13 +186,13 @@ function toMenuPayload(data: MenuCreateParams) {
 }
 
 export async function createMenuApi(data: MenuCreateParams) {
-  return saveDocumentApi('menu', toMenuPayload(data));
+  return saveEntityApi('menu', toMenuPayload(data));
 }
 
 export async function updateMenuApi(data: MenuUpdateParams) {
-  return updateDocumentApi('menu', data.id, toMenuPayload(data));
+  return updateEntityApi('menu', data.id, toMenuPayload(data));
 }
 
 export async function deleteMenuApi(id: number | string) {
-  return deleteDocumentApi('menu', id);
+  return deleteEntityApi('menu', id);
 }

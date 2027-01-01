@@ -3,13 +3,13 @@ import type { UserInfo } from '@vben/types';
 import { requestClient } from '#/api/request';
 
 import {
-  deleteDocumentApi,
+  deleteEntityApi,
   entryIds,
-  getDocumentApi,
-  saveDocumentApi,
+  getEntityApi,
+  saveEntityApi,
   toEntryRows,
-  updateDocumentApi,
-} from './document';
+  updateEntityApi,
+} from './entity';
 import { queryEntityApi } from './entity-query';
 
 export interface UserCreateParams {
@@ -73,7 +73,7 @@ async function loadRoleNames(roleIds: string[]) {
 }
 
 export async function createUserApi(data: UserCreateParams) {
-  return saveDocumentApi('user', {
+  return saveEntityApi('user', {
     email: data.email,
     nickName: data.nickName ?? null,
     password: data.password,
@@ -83,7 +83,7 @@ export async function createUserApi(data: UserCreateParams) {
 }
 
 export async function getUserDetailApi(id: number | string) {
-  const data = await getDocumentApi('user', id);
+  const data = await getEntityApi('user', id);
   const roleIds = entryIds(data, 'roles', 'roleId');
   const roleNames = await loadRoleNames(roleIds);
   return {
@@ -113,7 +113,7 @@ export async function changePasswordApi(data: ChangePasswordParams) {
 }
 
 export async function updateUserApi(data: UserUpdateParams) {
-  const existing = await getDocumentApi('user', data.id);
+  const existing = await getEntityApi('user', data.id);
   const payload: Record<string, any> = {
     email: data.email,
     nickName: data.nickName ?? null,
@@ -124,9 +124,9 @@ export async function updateUserApi(data: UserUpdateParams) {
   if (data.password) {
     payload.password = data.password;
   }
-  return updateDocumentApi('user', data.id, payload);
+  return updateEntityApi('user', data.id, payload);
 }
 
 export async function deleteUserApi(id: number | string) {
-  return deleteDocumentApi('user', id);
+  return deleteEntityApi('user', id);
 }

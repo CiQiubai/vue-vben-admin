@@ -8,7 +8,7 @@ export type LocaleStringValue =
   | string
   | undefined;
 
-export interface DocumentData {
+export interface EntityData {
   [key: string]: any;
   id: string;
 }
@@ -78,7 +78,7 @@ export function toIdString(value: unknown): string | undefined {
 }
 
 export function entryIds(
-  data: DocumentData,
+  data: EntityData,
   entryKey: string,
   fieldKey: string,
 ): string[] {
@@ -101,25 +101,25 @@ export function toEntryRows(
   ].map((id) => ({ [fieldKey]: id }));
 }
 
-export async function getDocumentApi(key: string, id: number | string) {
-  return requestClient.get<DocumentData>(`/documents/${key}/${id}`);
+export async function getEntityApi(key: string, id: number | string) {
+  return requestClient.get<EntityData>(`/dynamic-entities/${key}/${id}`);
 }
 
-export async function saveDocumentApi(
-  key: string,
-  data: Partial<DocumentData>,
-) {
-  return requestClient.post<{ id: string }>(`/documents/${key}`, data);
+export async function saveEntityApi(key: string, data: Partial<EntityData>) {
+  return requestClient.post<{ id: string }>(`/dynamic-entities/${key}`, data);
 }
 
-export async function updateDocumentApi(
+export async function updateEntityApi(
   key: string,
   id: number | string,
-  data: Partial<DocumentData>,
+  data: Partial<EntityData>,
 ) {
-  return requestClient.put<{ id: string }>(`/documents/${key}/${id}`, data);
+  return requestClient.put<{ id: string }>(
+    `/dynamic-entities/${key}/${id}`,
+    data,
+  );
 }
 
-export async function deleteDocumentApi(key: string, id: number | string) {
-  return requestClient.delete(`/documents/${key}/${id}`);
+export async function deleteEntityApi(key: string, id: number | string) {
+  return requestClient.delete(`/dynamic-entities/${key}/${id}`);
 }

@@ -1,5 +1,5 @@
 export * from './auth';
-export * from './document';
+export * from './entity';
 export * from './entity-query';
 export * from './menu';
 export * from './permission';

@@ -1,11 +1,11 @@
 import {
-  deleteDocumentApi,
+  deleteEntityApi,
   entryIds,
-  getDocumentApi,
-  saveDocumentApi,
+  getEntityApi,
+  saveEntityApi,
   toEntryRows,
-  updateDocumentApi,
-} from './document';
+  updateEntityApi,
+} from './entity';
 import { queryEntityApi } from './entity-query';
 import { getAllPermissionsApi } from './permission';
 
@@ -33,7 +33,7 @@ export interface RoleUpdateParams {
 }
 
 export async function createRoleApi(data: RoleCreateParams) {
-  return saveDocumentApi('role', {
+  return saveEntityApi('role', {
     name: data.name,
     permissions: toEntryRows(data.permissionIds, 'permissionId'),
   });
@@ -52,7 +52,7 @@ export async function getAllRolesApi() {
 }
 
 export async function getRoleDetailApi(id: number | string) {
-  const data = await getDocumentApi('role', id);
+  const data = await getEntityApi('role', id);
   const permissionIds = entryIds(data, 'permissions', 'permissionId');
   const permissions = await getAllPermissionsApi();
   const names = new Map(
@@ -69,12 +69,12 @@ export async function getRoleDetailApi(id: number | string) {
 }
 
 export async function updateRoleApi(data: RoleUpdateParams) {
-  return updateDocumentApi('role', data.id, {
+  return updateEntityApi('role', data.id, {
     name: data.name,
     permissions: toEntryRows(data.permissionIds, 'permissionId'),
   });
 }
 
 export async function deleteRoleApi(id: number | string) {
-  return deleteDocumentApi('role', id);
+  return deleteEntityApi('role', id);
 }

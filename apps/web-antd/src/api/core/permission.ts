@@ -1,12 +1,12 @@
 import {
-  deleteDocumentApi,
-  getDocumentApi,
+  deleteEntityApi,
+  getEntityApi,
   localeToMultilinguals,
   resolveLocaleText,
-  saveDocumentApi,
+  saveEntityApi,
   toLocaleString,
-  updateDocumentApi,
-} from './document';
+  updateEntityApi,
+} from './entity';
 import { queryEntityApi } from './entity-query';
 
 export interface PermissionLanguageItem {
@@ -44,7 +44,7 @@ export interface PermissionUpdateParams {
 }
 
 export async function createPermissionApi(data: PermissionCreateParams) {
-  return saveDocumentApi('permission', {
+  return saveEntityApi('permission', {
     description: toLocaleString(data.description ?? ''),
     expression: data.expression,
     name: toLocaleString(data.name),
@@ -67,7 +67,7 @@ export async function getAllPermissionsApi() {
 }
 
 export async function getPermissionDetailApi(id: number | string) {
-  const data = await getDocumentApi('permission', id);
+  const data = await getEntityApi('permission', id);
   const name = resolveLocaleText(data.name, String(data.expression ?? ''));
   const description = resolveLocaleText(data.description);
   const nameLocales = localeToMultilinguals(data.name);
@@ -92,7 +92,7 @@ export async function getPermissionDetailApi(id: number | string) {
 }
 
 export async function updatePermissionApi(data: PermissionUpdateParams) {
-  return updateDocumentApi('permission', data.id, {
+  return updateEntityApi('permission', data.id, {
     description: toLocaleString(data.description ?? ''),
     expression: data.expression,
     name: toLocaleString(data.name),
@@ -100,5 +100,5 @@ export async function updatePermissionApi(data: PermissionUpdateParams) {
 }
 
 export async function deletePermissionApi(id: number | string) {
-  return deleteDocumentApi('permission', id);
+  return deleteEntityApi('permission', id);
 }
