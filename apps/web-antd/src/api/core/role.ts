@@ -34,8 +34,8 @@ export interface RoleUpdateParams {
 
 export async function createRoleApi(data: RoleCreateParams) {
   return saveDocumentApi('role', {
-    entries: { permissions: toEntryRows(data.permissionIds, 'permissionId') },
     name: data.name,
+    permissions: toEntryRows(data.permissionIds, 'permissionId'),
   });
 }
 
@@ -70,8 +70,8 @@ export async function getRoleDetailApi(id: number | string) {
 
 export async function updateRoleApi(data: RoleUpdateParams) {
   return updateDocumentApi('role', data.id, {
-    entries: { permissions: toEntryRows(data.permissionIds, 'permissionId') },
     name: data.name,
+    permissions: toEntryRows(data.permissionIds, 'permissionId'),
   });
 }
 

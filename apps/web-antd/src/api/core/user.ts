@@ -75,9 +75,9 @@ async function loadRoleNames(roleIds: string[]) {
 export async function createUserApi(data: UserCreateParams) {
   return saveDocumentApi('user', {
     email: data.email,
-    entries: { roles: toEntryRows(data.roleIds, 'roleId') },
     nickName: data.nickName ?? null,
     password: data.password,
+    roles: toEntryRows(data.roleIds, 'roleId'),
     userName: data.userName,
   });
 }
@@ -116,9 +116,9 @@ export async function updateUserApi(data: UserUpdateParams) {
   const existing = await getDocumentApi('user', data.id);
   const payload: Record<string, any> = {
     email: data.email,
-    entries: { roles: toEntryRows(data.roleIds, 'roleId') },
     nickName: data.nickName ?? null,
     phoneNumber: existing.phoneNumber ?? null,
+    roles: toEntryRows(data.roleIds, 'roleId'),
     userName: existing.userName,
   };
   if (data.password) {

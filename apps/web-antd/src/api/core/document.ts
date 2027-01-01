@@ -10,7 +10,6 @@ export type LocaleStringValue =
 
 export interface DocumentData {
   [key: string]: any;
-  entries?: Record<string, any[]>;
   id: string;
 }
 
@@ -63,6 +62,10 @@ export function localeToMultilinguals(
 }
 
 export function toIdString(value: unknown): string | undefined {
+  if (typeof value === 'object' && value !== null && 'id' in value) {
+    return toIdString((value as { id?: unknown }).id);
+  }
+
   if (typeof value === 'string' && /^[1-9]\d*$/.test(value)) {
     return value;
   }
@@ -79,7 +82,8 @@ export function entryIds(
   entryKey: string,
   fieldKey: string,
 ): string[] {
-  return (data.entries?.[entryKey] ?? [])
+  const rows = Array.isArray(data[entryKey]) ? data[entryKey] : [];
+  return rows
     .map((row: any) => toIdString(row?.[fieldKey]))
     .filter((id: string | undefined): id is string => Boolean(id));
 }
