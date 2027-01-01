@@ -23,6 +23,7 @@ import {
 } from 'ant-design-vue';
 
 import { getQueryConfigEntityApi, saveQueryConfigEntityApi } from '#/api';
+import { clearBaseDataSchemaCache } from '#/components/basedata';
 
 import {
   createListConfigFormState,
@@ -102,6 +103,7 @@ async function save() {
       entity.value.entityKey,
       toListConfigPayload(form.value),
     );
+    clearBaseDataSchemaCache(entity.value.entityKey);
     message.success($t('page.entityQuery.listConfigSaved'));
     await load();
   } finally {

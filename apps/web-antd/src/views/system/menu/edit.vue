@@ -8,21 +8,13 @@ import { $t } from '@vben/locales';
 import { Alert, Button, Card, message, Spin } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
-import {
-  getAllPermissionsApi,
-  getAllRolesApi,
-  getMenuDetailApi,
-  getMenuListApi,
-  updateMenuApi,
-} from '#/api';
+import { getMenuDetailApi, getMenuListApi, updateMenuApi } from '#/api';
 
 import {
   buildParentOptions,
   createMenuFormSchema,
   toMenuFormValues,
   toMenuPayload,
-  toPermissionOptions,
-  toRoleOptions,
 } from './menu-schema';
 
 defineOptions({ name: 'SystemMenuEdit' });
@@ -59,11 +51,9 @@ async function loadDetail() {
   loading.value = true;
   loadFailed.value = false;
   try {
-    const [detail, menus, roles, permissions] = await Promise.all([
+    const [detail, menus] = await Promise.all([
       getMenuDetailApi(id),
       getMenuListApi(),
-      getAllRolesApi(),
-      getAllPermissionsApi(),
     ]);
     await formApi.updateSchema([
       {
@@ -71,14 +61,6 @@ async function loadDetail() {
           treeData: buildParentOptions(menus, String(id)),
         },
         fieldName: 'parentId',
-      },
-      {
-        componentProps: { options: toRoleOptions(roles) },
-        fieldName: 'roleIds',
-      },
-      {
-        componentProps: { options: toPermissionOptions(permissions) },
-        fieldName: 'permissionIds',
       },
     ]);
     await formApi.setValues(toMenuFormValues(detail));

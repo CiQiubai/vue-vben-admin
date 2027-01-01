@@ -3,14 +3,12 @@ import type {
   MenuDetail,
   MenuLanguageItem,
   MenuListItem,
-  MenuPermissionItem,
-  MenuRoleItem,
   MenuType,
 } from '#/api';
 
 import { $t, i18n } from '@vben/locales';
 
-import { normalizeLanguage, resolveLanguageText } from '../language';
+import { normalizeLanguage } from '../language';
 
 export { normalizeLanguage };
 
@@ -41,36 +39,6 @@ export function resolveMenuTitle(
   }
 
   return title ?? '';
-}
-
-/** 角色多选选项 */
-export function toRoleOptions(
-  roles: Array<{ id: number | string; name: string }>,
-) {
-  return roles.map((role) => ({ label: role.name, value: String(role.id) }));
-}
-
-/** 权限多选选项，显示名称与表达式 */
-export function toPermissionOptions(
-  permissions: Array<{
-    expression: string;
-    id: number | string;
-    multilinguals?: Array<{
-      description?: string;
-      language: string;
-      name: string;
-    }>;
-    name: string;
-  }>,
-) {
-  return permissions.map((permission) => ({
-    label: `${resolveLanguageText(
-      permission.name,
-      permission.multilinguals,
-      'name',
-    )} (${permission.expression})`,
-    value: String(permission.id),
-  }));
 }
 
 /** 表单里的类型选项，顺序与参考页的标签一致 */
@@ -168,8 +136,6 @@ export function toMenuPayload(values: Record<string, any>) {
 
 export function createMenuFormSchema(
   parentOptions: MenuParentOption[],
-  roleOptions: MenuRoleItem[] = [],
-  permissionOptions: MenuPermissionItem[] = [],
 ): VbenFormSchema[] {
   return [
     {
@@ -255,27 +221,25 @@ export function createMenuFormSchema(
       label: $t('page.system.menu.icon'),
     },
     {
-      component: 'Select',
+      component: 'MultiBaseData',
       componentProps: {
         allowClear: true,
-        mode: 'multiple',
-        optionFilterProp: 'label',
-        options: toRoleOptions(roleOptions),
+        entity: 'role',
+        labelField: 'name',
         placeholder: $t('page.system.menu.rolesPlaceholder'),
-        showSearch: true,
       },
       fieldName: 'roleIds',
       label: $t('page.system.menu.roles'),
     },
     {
-      component: 'Select',
+      component: 'MultiBaseData',
       componentProps: {
         allowClear: true,
-        mode: 'multiple',
-        optionFilterProp: 'label',
-        options: toPermissionOptions(permissionOptions),
+        codeField: 'expression',
+        displayFormat: 'code-name',
+        entity: 'permission',
+        labelField: 'name',
         placeholder: $t('page.system.menu.permissionsPlaceholder'),
-        showSearch: true,
       },
       fieldName: 'permissionIds',
       label: $t('page.system.menu.permissions'),

@@ -3,7 +3,6 @@ import type { VbenFormSchema } from '#/adapter/form';
 import { $t } from '@vben/locales';
 
 import { z } from '#/adapter/form';
-import { getAllRolesApi } from '#/api';
 
 export function createUserFormSchema(
   mode: 'create' | 'edit',
@@ -61,14 +60,11 @@ export function createUserFormSchema(
           }),
     },
     {
-      component: 'ApiSelect',
+      component: 'MultiBaseData',
       componentProps: {
-        api: getAllRolesApi,
+        entity: 'role',
         labelField: 'name',
-        mode: 'multiple',
-        numberToString: false,
         placeholder: $t('page.system.user.rolesPlaceholder'),
-        valueField: 'id',
       },
       fieldName: 'roleIds',
       label: $t('page.system.user.roles'),

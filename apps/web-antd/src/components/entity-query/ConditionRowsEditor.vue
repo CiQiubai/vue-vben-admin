@@ -10,8 +10,6 @@ import { $t } from '@vben/locales';
 
 import { Button, Select } from 'ant-design-vue';
 
-import { getQueryFieldOptionsApi } from '#/api';
-
 import ConditionValueInput from './ConditionValueInput.vue';
 import { createConditionRow } from './filter-expression';
 
@@ -95,7 +93,7 @@ function removeRow(row: ConditionRow) {
   }
 }
 
-async function onFieldChange(row: ConditionRow, fieldKey: string) {
+function onFieldChange(row: ConditionRow, fieldKey: string) {
   row.field = fieldKey;
   row.value = undefined;
 
@@ -104,16 +102,6 @@ async function onFieldChange(row: ConditionRow, fieldKey: string) {
 
   if (!field) {
     row.options = [];
-    return;
-  }
-
-  if (field.type === 'reference' && field.reference) {
-    row.options = await getQueryFieldOptionsApi(
-      props.entity,
-      field.key,
-      undefined,
-      50,
-    );
     return;
   }
 

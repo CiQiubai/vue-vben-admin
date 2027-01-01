@@ -2,25 +2,6 @@ import type { VbenFormSchema } from '#/adapter/form';
 
 import { $t } from '@vben/locales';
 
-import { getAllPermissionsApi } from '#/api';
-
-import { resolveLanguageText } from '../language';
-
-/**
- * 权限下拉数据：名称按当前界面语言解析，未命中时回退到基础名称。
- */
-async function loadPermissionOptions() {
-  const permissions = await getAllPermissionsApi();
-  return permissions.map((permission) => ({
-    ...permission,
-    name: resolveLanguageText(
-      permission.name,
-      permission.multilinguals,
-      'name',
-    ),
-  }));
-}
-
 export function createRoleFormSchema(
   _mode: 'create' | 'edit',
 ): VbenFormSchema[] {
@@ -35,14 +16,13 @@ export function createRoleFormSchema(
       rules: 'required',
     },
     {
-      component: 'ApiSelect',
+      component: 'MultiBaseData',
       componentProps: {
-        api: loadPermissionOptions,
+        codeField: 'expression',
+        displayFormat: 'code-name',
+        entity: 'permission',
         labelField: 'name',
-        mode: 'multiple',
-        numberToString: false,
         placeholder: $t('page.system.role.permissionsPlaceholder'),
-        valueField: 'id',
       },
       fieldName: 'permissionIds',
       label: $t('page.system.role.permissions'),

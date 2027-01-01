@@ -1,5 +1,5 @@
 <script lang="ts" setup>
-import type { ColumnSetting, EntityFilterState } from './filter-expression';
+import type { EntityFilterState } from './filter-expression';
 
 import type { VbenFormSchema } from '#/adapter/form';
 import type { QueryField, QueryRow, QuerySchema } from '#/api';
@@ -20,6 +20,7 @@ import {
   createDefaultFilterState,
 } from './filter-expression';
 import { loadFilterState, saveFilterState } from './filter-state-storage';
+import { buildEntityGridColumns } from './grid-columns';
 import {
   buildQuickFilters,
   normalizeSort,
@@ -112,7 +113,9 @@ onMounted(async () => {
   applied.value = loadFilterState(props.entity, loaded);
 
   gridApi.setGridOptions({
-    columns: buildColumns(loaded, applied.value.columns),
+    columns: buildEntityGridColumns(loaded, applied.value.columns, {
+      hasAction: Boolean(slots.action),
+    }),
     pagerConfig: { pageSize: props.pageSize ?? loaded.pageSize.default },
     rowConfig: { keyField: loaded.keyField },
   });
@@ -121,47 +124,6 @@ onMounted(async () => {
 
   await gridApi.query();
 });
-
-function buildColumns(querySchema: QuerySchema, settings: ColumnSetting[]) {
-  const fieldMap = new Map(
-    querySchema.fields.map((field) => [field.key, field] as const),
-  );
-
-  const columns: any[] = settings
-    .map((setting) => {
-      const field = fieldMap.get(setting.key);
-      if (!field) {
-        return undefined;
-      }
-
-      return {
-        align: setting.align ?? undefined,
-        field: field.key,
-        fixed: setting.fixed ?? undefined,
-        formatter: buildFormatter(field),
-        minWidth: widthOf(field),
-        slots: field.type === 'list' ? { default: 'list' } : undefined,
-        sortable: field.sortable,
-        title: field.label,
-        visible: setting.visible,
-      };
-    })
-    .filter(
-      (column): column is NonNullable<typeof column> => column !== undefined,
-    );
-
-  if (slots.action) {
-    columns.push({
-      align: 'center',
-      fixed: 'right',
-      slots: { default: 'action' },
-      title: $t('page.system.action'),
-      width: 160,
-    });
-  }
-
-  return columns;
-}
 
 function buildQuickSchema(querySchema: QuerySchema): VbenFormSchema[] {
   const formSchema: VbenFormSchema[] = [];
@@ -202,9 +164,11 @@ function componentOf(field: QueryField) {
     case 'dateTime': {
       return 'RangePicker';
     }
-    case 'enum':
-    case 'reference': {
+    case 'enum': {
       return 'Select';
+    }
+    case 'reference': {
+      return 'MultiBaseData';
     }
     case 'number': {
       return 'InputNumber';
@@ -246,61 +210,16 @@ function componentPropsOf(field: QueryField) {
     }
     case 'reference': {
       return {
-        mode: 'multiple',
-        options: [],
+        entity: field.reference?.entity ?? '',
+        labelField: field.reference?.labelField,
         placeholder: $t('page.entityQuery.selectPlaceholder'),
+        valueField: field.reference?.valueField,
       };
     }
     default: {
       return {
         placeholder: $t('page.entityQuery.inputPlaceholder'),
       };
-    }
-  }
-}
-
-function buildFormatter(field: QueryField) {
-  switch (field.type) {
-    case 'boolean': {
-      return ({ cellValue }: any) =>
-        cellValue ? $t('page.entityQuery.yes') : $t('page.entityQuery.no');
-    }
-    case 'date': {
-      return ({ cellValue }: any) =>
-        cellValue ? String(cellValue).slice(0, 10) : '';
-    }
-    case 'dateTime': {
-      return ({ cellValue }: any) =>
-        cellValue ? String(cellValue).replace('T', ' ').slice(0, 19) : '';
-    }
-    case 'enum': {
-      const labels = new Map(
-        (field.options ?? []).map((option) => [option.value, option.label]),
-      );
-      return ({ cellValue }: any) => labels.get(cellValue) ?? cellValue;
-    }
-    default: {
-      return undefined;
-    }
-  }
-}
-
-function widthOf(field: QueryField) {
-  switch (field.type) {
-    case 'boolean': {
-      return 100;
-    }
-    case 'dateTime': {
-      return 180;
-    }
-    case 'list': {
-      return 180;
-    }
-    case 'number': {
-      return 120;
-    }
-    default: {
-      return 160;
     }
   }
 }
@@ -312,7 +231,9 @@ async function onFilterApply(state: EntityFilterState) {
 
   if (schema.value) {
     gridApi.setGridOptions({
-      columns: buildColumns(schema.value, state.columns),
+      columns: buildEntityGridColumns(schema.value, state.columns, {
+        hasAction: Boolean(slots.action),
+      }),
     });
   }
 

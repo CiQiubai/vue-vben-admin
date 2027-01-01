@@ -181,7 +181,7 @@ describe('resolveMenuTitle', () => {
 });
 
 describe('createMenuFormSchema', () => {
-  it('edits only the current-language title', () => {
+  it('edits only the current-language title and uses MultiBaseData for roles and permissions', () => {
     const schema = createMenuFormSchema([]);
     const fieldNames = schema.map((item) => item.fieldName);
 
@@ -189,6 +189,22 @@ describe('createMenuFormSchema', () => {
     expect(fieldNames).not.toContain('multilinguals');
     expect(schema.some((item) => 'type' in item && item.type === 'array')).toBe(
       false,
+    );
+
+    const roleField = schema.find(
+      (item): item is Extract<typeof item, { componentProps?: any }> =>
+        item.fieldName === 'roleIds' && 'componentProps' in item,
+    );
+    const permissionField = schema.find(
+      (item): item is Extract<typeof item, { componentProps?: any }> =>
+        item.fieldName === 'permissionIds' && 'componentProps' in item,
+    );
+    expect(roleField?.component).toBe('MultiBaseData');
+    expect((roleField?.componentProps as any)?.entity).toBe('role');
+    expect(permissionField?.component).toBe('MultiBaseData');
+    expect((permissionField?.componentProps as any)?.entity).toBe('permission');
+    expect((permissionField?.componentProps as any)?.displayFormat).toBe(
+      'code-name',
     );
   });
 });

@@ -304,5 +304,23 @@
     "visibleFields": "Visible ({visible}), hidden ({hidden})",
     "yes": "Yes",
     "no": "No"
+  },
+  "basedata": {
+    "allSelectedTitle": "Selected items ({count})",
+    "cancel": "Cancel",
+    "clearSelected": "Clear selected",
+    "confirm": "Confirm",
+    "empty": "No matching records",
+    "maxCountTip": "You can select at most {max} items",
+    "more": "More... (F7)",
+    "openModalTip": "Open list selector (F7)",
+    "refresh": "Refresh",
+    "search": "Search",
+    "searchPlaceholder": "Enter keyword to search",
+    "selectedCount": "{count} selected",
+    "selectedLimit": "{count}/{max} selected",
+    "selectedSummary": "Selected: {label}",
+    "selectTitle": "Select base data",
+    "totalCount": "{total} total"
   }
 }

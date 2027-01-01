@@ -41,6 +41,8 @@ import type {
 import type { Sortable } from '@vben/hooks';
 import type { Recordable } from '@vben/types';
 
+import type { BaseDataProps, MultiBaseDataProps } from '#/components/basedata';
+
 import {
   computed,
   defineAsyncComponent,
@@ -80,6 +82,12 @@ type AdapterUploadProps = UploadProps & {
 
 const AutoComplete = defineAsyncComponent(
   () => import('ant-design-vue/es/auto-complete'),
+);
+const BaseData = defineAsyncComponent(
+  () => import('#/components/basedata/BaseData.vue'),
+);
+const MultiBaseData = defineAsyncComponent(
+  () => import('#/components/basedata/MultiBaseData.vue'),
 );
 const Button = defineAsyncComponent(() => import('ant-design-vue/es/button'));
 const Checkbox = defineAsyncComponent(
@@ -599,6 +607,7 @@ export type ComponentType =
   | 'ApiSelect'
   | 'ApiTreeSelect'
   | 'AutoComplete'
+  | 'BaseData'
   | 'Cascader'
   | 'Checkbox'
   | 'CheckboxGroup'
@@ -610,6 +619,7 @@ export type ComponentType =
   | 'InputNumber'
   | 'InputPassword'
   | 'Mentions'
+  | 'MultiBaseData'
   | 'PrimaryButton'
   | 'Radio'
   | 'RadioGroup'
@@ -632,6 +642,7 @@ export interface ComponentPropsMap {
   ApiSelect: ApiComponentSharedProps & SelectProps;
   ApiTreeSelect: ApiComponentSharedProps & TreeSelectProps;
   AutoComplete: AutoCompleteProps;
+  BaseData: BaseDataProps;
   Cascader: CascaderProps;
   Checkbox: CheckboxProps;
   CheckboxGroup: CheckboxGroupProps;
@@ -643,6 +654,7 @@ export interface ComponentPropsMap {
   InputNumber: InputNumberProps;
   InputPassword: InputProps;
   Mentions: MentionsProps;
+  MultiBaseData: MultiBaseDataProps;
   PrimaryButton: ButtonProps;
   Radio: RadioProps;
   RadioGroup: RadioGroupProps;
@@ -685,6 +697,7 @@ async function initComponentAdapter() {
       visibleEvent: 'onVisibleChange',
     }),
     AutoComplete,
+    BaseData: withDefaultPlaceholder(BaseData, 'select'),
     Cascader,
     Checkbox,
     CheckboxGroup,
@@ -708,6 +721,7 @@ async function initComponentAdapter() {
     }),
     InputPassword: withDefaultPlaceholder(InputPassword, 'input'),
     Mentions: withDefaultPlaceholder(Mentions, 'input'),
+    MultiBaseData: withDefaultPlaceholder(MultiBaseData, 'select'),
     // 自定义主要按钮
     PrimaryButton: (props, { attrs, slots }) => {
       return h(Button, { ...props, attrs, type: 'primary' }, slots);

@@ -20,6 +20,8 @@ beforeAll(async () => {
     import('ant-design-vue/es/input'),
     import('ant-design-vue/es/select'),
     import('ant-design-vue/es/date-picker'),
+    import('#/components/basedata/BaseData.vue'),
+    import('#/components/basedata/MultiBaseData.vue'),
   ]);
   await initSetupVbenForm();
 });
@@ -43,6 +45,18 @@ describe('ant design form labels', () => {
           component: 'RangePicker',
           fieldName: 'period',
           label: 'Period',
+        },
+        {
+          component: 'BaseData',
+          componentProps: { entity: 'user' },
+          fieldName: 'ownerId',
+          label: 'Owner',
+        },
+        {
+          component: 'MultiBaseData',
+          componentProps: { entity: 'role' },
+          fieldName: 'roleIds',
+          label: 'Roles',
         },
         {
           component: 'RadioGroup',
@@ -74,14 +88,20 @@ describe('ant design form labels', () => {
         items = [
           ...container.querySelectorAll<HTMLElement>('[data-slot="form-item"]'),
         ];
-        expect(items).toHaveLength(4);
+        expect(items).toHaveLength(6);
         expect(items.every((item) => item.querySelector('input'))).toBe(true);
       },
       { timeout: 5000 },
     );
 
-    const nativeFieldNames = ['keyword', 'status', 'period'];
-    const nativeAssociations = items.slice(0, 3).map((item, index) => {
+    const nativeFieldNames = [
+      'keyword',
+      'status',
+      'period',
+      'ownerId',
+      'roleIds',
+    ];
+    const nativeAssociations = items.slice(0, 5).map((item, index) => {
       const label = item.querySelector<HTMLLabelElement>(
         'label[data-slot="form-label"]',
       );
@@ -110,7 +130,7 @@ describe('ant design form labels', () => {
       ),
     ).toBe(true);
 
-    const groupItem = items[3];
+    const groupItem = items[5];
     const groupName = groupItem?.querySelector<HTMLElement>(
       '[data-slot="form-label"]',
     );
@@ -200,5 +220,37 @@ describe('ant design form labels', () => {
     expect(
       groups.map((group) => group.getAttribute('aria-labelledby')),
     ).toEqual([null, null]);
+  });
+
+  it('rejects empty arrays for selectRequired on MultiBaseData', async () => {
+    const [Form, formApi] = useVbenForm({
+      schema: [
+        {
+          component: 'MultiBaseData',
+          componentProps: { entity: 'role' },
+          defaultValue: [],
+          fieldName: 'roleIds',
+          label: 'Roles',
+          rules: 'selectRequired',
+        },
+      ],
+    });
+
+    const container = document.createElement('div');
+    document.body.append(container);
+    const app = createApp({ render: () => h(Form) });
+    app.mount(container);
+    unmount = () => {
+      app.unmount();
+      container.remove();
+    };
+    await flushPromises();
+
+    const emptyResult = await formApi.validate();
+    expect(emptyResult.valid).toBe(false);
+
+    await formApi.setValues({ roleIds: ['1'] });
+    const filledResult = await formApi.validate();
+    expect(filledResult.valid).toBe(true);
   });
 });

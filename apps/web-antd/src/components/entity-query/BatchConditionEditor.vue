@@ -1,16 +1,14 @@
 <script lang="ts" setup>
 import type { BatchDraft } from './filter-expression';
 
-import type { QueryField, QueryFieldOption } from '#/api';
+import type { QueryField } from '#/api';
 
-import { computed, reactive, ref, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
 
 import { Button, Checkbox, Select } from 'ant-design-vue';
-
-import { getQueryFieldOptionsApi } from '#/api';
 
 import ConditionValueInput from './ConditionValueInput.vue';
 import { MAX_BATCH_FIELDS } from './filter-expression';
@@ -25,7 +23,6 @@ const props = defineProps<{
 const batch = defineModel<BatchDraft>('batch', { required: true });
 
 const selectedRows = ref<number[]>([]);
-const referenceOptions = reactive<Record<string, QueryFieldOption[]>>({});
 
 const filterableFields = computed(() =>
   props.fields.filter((field) => field.filterable),
@@ -47,29 +44,7 @@ function fieldOptions(index: number) {
 }
 
 function optionsOf(field?: QueryField) {
-  if (!field) {
-    return [];
-  }
-
-  return referenceOptions[field.key] ?? field.options ?? [];
-}
-
-async function loadReferenceOptions(key: string) {
-  const field = props.fields.find((item) => item.key === key);
-  if (!field || field.type !== 'reference' || !field.reference) {
-    return;
-  }
-
-  if (referenceOptions[key]) {
-    return;
-  }
-
-  referenceOptions[key] = await getQueryFieldOptionsApi(
-    props.entity,
-    key,
-    undefined,
-    50,
-  );
+  return field?.options ?? [];
 }
 
 watch(
@@ -77,16 +52,6 @@ watch(
   (length) => {
     selectedRows.value = selectedRows.value.filter((index) => index < length);
   },
-);
-
-watch(
-  () => [...batch.value.fields],
-  (keys) => {
-    for (const key of keys) {
-      void loadReferenceOptions(key);
-    }
-  },
-  { immediate: true },
 );
 
 function setFieldAt(index: number, key: string) {
@@ -99,7 +64,6 @@ function setFieldAt(index: number, key: string) {
   for (const row of batch.value.rows) {
     row[index] = undefined;
   }
-  void loadReferenceOptions(key);
 }
 
 function addField() {
@@ -118,7 +82,6 @@ function addField() {
   for (const row of batch.value.rows) {
     row.push(undefined);
   }
-  void loadReferenceOptions(unused.key);
 }
 
 function removeField(index: number) {

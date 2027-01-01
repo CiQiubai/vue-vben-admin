@@ -7,6 +7,8 @@ import { $t } from '@vben/locales';
 
 import { DatePicker, Input, InputNumber, Select } from 'ant-design-vue';
 
+import { BaseData, MultiBaseData } from '#/components/basedata';
+
 defineOptions({ name: 'EntityQueryConditionValue' });
 
 const props = defineProps<{
@@ -35,6 +37,10 @@ const isRange = computed(
 
 const isMultiSelect = computed(
   () => props.operator === 'in' || props.operator === 'notIn',
+);
+
+const isReference = computed(
+  () => props.field?.type === 'reference' && Boolean(props.field?.reference),
 );
 
 const selectOptions = computed<QueryFieldOption[]>(
@@ -96,6 +102,24 @@ function updateRange(index: number, next: any) {
       </template>
     </div>
 
+    <MultiBaseData
+      v-else-if="isReference && isMultiSelect"
+      v-model:value="value"
+      :entity="field!.reference!.entity"
+      :label-field="field!.reference!.labelField"
+      :value-field="field!.reference!.valueField"
+      size="small"
+    />
+
+    <BaseData
+      v-else-if="isReference"
+      v-model:value="value"
+      :entity="field!.reference!.entity"
+      :label-field="field!.reference!.labelField"
+      :value-field="field!.reference!.valueField"
+      size="small"
+    />
+
     <Select
       v-else-if="isMultiSelect"
       v-model:value="value"
@@ -114,7 +138,7 @@ function updateRange(index: number, next: any) {
     />
 
     <Select
-      v-else-if="field?.type === 'enum' || field?.type === 'reference'"
+      v-else-if="field?.type === 'enum'"
       v-model:value="value"
       :options="selectOptions"
       class="w-full"

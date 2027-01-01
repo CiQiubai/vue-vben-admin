@@ -300,5 +300,23 @@
     "visibleFields": "显示字段（{visible}），隐藏字段（{hidden}）",
     "yes": "是",
     "no": "否"
+  },
+  "basedata": {
+    "allSelectedTitle": "已选列表（{count}）",
+    "cancel": "取消",
+    "clearSelected": "清空已选",
+    "confirm": "确定",
+    "empty": "暂无匹配数据",
+    "maxCountTip": "最多只能选择 {max} 项",
+    "more": "更多... (F7)",
+    "openModalTip": "弹出列表选择 (F7)",
+    "refresh": "刷新",
+    "search": "查询",
+    "searchPlaceholder": "输入关键字搜索",
+    "selectedCount": "已选 {count} 项",
+    "selectedLimit": "已选 {count}/{max} 项",
+    "selectedSummary": "当前已选：{label}",
+    "selectTitle": "选择基础资料",
+    "totalCount": "共 {total} 条"
   }
 }
