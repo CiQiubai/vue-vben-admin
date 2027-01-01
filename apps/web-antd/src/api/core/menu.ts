@@ -15,7 +15,6 @@ import {
   toLocaleString,
   updateDocumentApi,
 } from './document';
-import { queryEntityApi } from './entity-query';
 import { getAllPermissionsApi } from './permission';
 import { getAllRolesApi } from './role';
 
@@ -37,9 +36,30 @@ export interface MenuLanguageItem {
   name: string;
 }
 
+/** 菜单管理列表项：整棵树由后端 `/menu/list` 组装，授权只展示名称。 */
 export interface MenuListItem {
   affixTab: boolean;
   children: MenuListItem[];
+  component?: string;
+  hideInMenu: boolean;
+  icon?: string;
+  id: string;
+  keepAlive: boolean;
+  multilinguals: MenuLanguageItem[];
+  name: string;
+  path: string;
+  permissions: string[];
+  redirect?: string;
+  roles: string[];
+  sort: number;
+  status: boolean;
+  title: string;
+  type: MenuType;
+}
+
+/** 菜单详情：来自文档接口，保留授权 id 供编辑表单回填。 */
+export interface MenuDetail {
+  affixTab: boolean;
   component?: string;
   hideInMenu: boolean;
   icon?: string;
@@ -57,8 +77,6 @@ export interface MenuListItem {
   title: string;
   type: MenuType;
 }
-
-export type MenuDetail = Omit<MenuListItem, 'children'>;
 
 export interface MenuCreateParams {
   affixTab: boolean;
@@ -135,71 +153,7 @@ export async function getAllMenusApi() {
 }
 
 export async function getMenuListApi() {
-  const [result, roles, permissions] = await Promise.all([
-    queryEntityApi('menu', {
-      columns: [
-        'id',
-        'parentId',
-        'name',
-        'type',
-        'path',
-        'component',
-        'redirect',
-        'title',
-        'icon',
-        'sort',
-        'hideInMenu',
-        'keepAlive',
-        'affixTab',
-        'status',
-      ],
-      pageSize: 200,
-      sorts: [{ desc: false, field: 'sort' }],
-    }),
-    getAllRolesApi(),
-    getAllPermissionsApi(),
-  ]);
-
-  const details = await Promise.all(
-    result.items.map(async (row) =>
-      toMenuDetail(
-        await getDocumentApi('menu', String(row.id)),
-        roles,
-        permissions,
-      ),
-    ),
-  );
-  const nodes = new Map(
-    details.map(
-      (item) => [item.id, { ...item, children: [] as MenuListItem[] }] as const,
-    ),
-  );
-  const roots: MenuListItem[] = [];
-
-  for (const item of details.toSorted(
-    (left, right) => left.sort - right.sort || compareIds(left.id, right.id),
-  )) {
-    const node = nodes.get(item.id);
-    if (!node) {
-      continue;
-    }
-    const parent = item.parentId ? nodes.get(item.parentId) : undefined;
-    if (parent) {
-      parent.children.push(node);
-    } else {
-      roots.push(node);
-    }
-  }
-
-  return roots;
-}
-
-function compareIds(left: string, right: string): number {
-  if (left.length !== right.length) {
-    return left.length - right.length;
-  }
-
-  return left.localeCompare(right);
+  return requestClient.get<MenuListItem[]>('/menu/list');
 }
 
 export async function getMenuDetailApi(id: number | string) {

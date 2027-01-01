@@ -147,13 +147,13 @@ function handleDelete(row: MenuListItem) {
         </Tag>
       </template>
       <template #roles="{ row }">
-        <Tag v-for="role in row.roles" :key="role.id" color="blue">
-          {{ role.name }}
+        <Tag v-for="role in row.roles" :key="role" color="blue">
+          {{ role }}
         </Tag>
       </template>
       <template #permissions="{ row }">
-        <Tag v-for="permission in row.permissions" :key="permission.id">
-          {{ permission.expression || permission.name }}
+        <Tag v-for="permission in row.permissions" :key="permission">
+          {{ permission }}
         </Tag>
       </template>
       <template #status="{ row }">
