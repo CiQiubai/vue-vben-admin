@@ -90,18 +90,19 @@ function setupAccessGuard(router: Router) {
       return true;
     }
 
-    // 生成路由表
-    // 当前登录用户拥有的角色标识列表
-    const userInfo = userStore.userInfo || (await authStore.fetchUserInfo());
-    const userRoles = userInfo.roles ?? [];
-
-    // 生成菜单和路由
-    const { accessibleMenus, accessibleRoutes } = await generateAccess({
-      roles: userRoles,
-      router,
-      // 则会在菜单中显示，但是访问会被重定向到403
-      routes: accessRoutes,
-    });
+    // 并行拉取用户信息与后端动态菜单（backend 模式下两者互不依赖）
+    const [userInfo, { accessibleMenus, accessibleRoutes }] = await Promise.all(
+      [
+        userStore.userInfo
+          ? Promise.resolve(userStore.userInfo)
+          : authStore.fetchUserInfo(),
+        generateAccess({
+          roles: userStore.userInfo?.roles ?? [],
+          router,
+          routes: accessRoutes,
+        }),
+      ],
+    );
 
     // 保存菜单信息和路由信息
     accessStore.setAccessMenus(accessibleMenus);

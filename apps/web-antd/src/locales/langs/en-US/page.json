@@ -1,10 +1,6 @@
 {
   "auth": {
     "login": "Login",
-    "register": "Register",
-    "codeLogin": "Code Login",
-    "qrcodeLogin": "Qr Code Login",
-    "forgetPassword": "Forget Password",
     "profile": "Profile"
   },
   "home": {
@@ -12,7 +8,6 @@
   },
   "system": {
     "title": "System",
-    "add": "Add",
     "back": "Back",
     "save": "Save",
     "keyword": "Keyword",
@@ -46,8 +41,7 @@
       "deleteSuccess": "User deleted successfully",
       "deleteConfirm": "Delete user \"{0}\"?",
       "passwordKeepTip": "Leave blank to keep the current password",
-      "userNameReadonly": "Username cannot be changed",
-      "phone": "Phone"
+      "userNameReadonly": "Username cannot be changed"
     },
     "role": {
       "title": "Role Management",
@@ -55,7 +49,6 @@
       "createTitle": "Create Role",
       "name": "Role Name",
       "namePlaceholder": "Please enter the role name",
-      "permissionCount": "Permissions",
       "permissions": "Permissions",
       "permissionsPlaceholder": "Please select permissions",
       "createSuccess": "Role created successfully",
@@ -72,7 +65,7 @@
       "name": "Name",
       "namePlaceholder": "Please enter the name",
       "expression": "Expression",
-      "expressionPlaceholder": "Please enter the expression, e.g. sys:user:add",
+      "expressionPlaceholder": "Please enter the expression, e.g. entity:user:add",
       "description": "Description",
       "descriptionPlaceholder": "Please enter the description",
       "createSuccess": "Permission created successfully",
@@ -104,14 +97,6 @@
       "redirectPlaceholder": "Optional, e.g. /system/user",
       "menuTitle": "Title",
       "menuTitlePlaceholder": "Please enter the menu title, e.g. User Management",
-      "multilingualTitle": "Multilingual Titles",
-      "multilingualHelp": "Enter the menu title per language; the entry matching the current language wins, otherwise the title above is used",
-      "addLanguage": "Add Language",
-      "noLanguage": "No multilingual titles",
-      "language": "Language",
-      "languagePlaceholder": "Please select a language",
-      "languageName": "Text",
-      "languageNamePlaceholder": "Please enter the menu title in this language",
       "parent": "Parent Menu",
       "parentPlaceholder": "Leave blank for a top-level menu",
       "icon": "Icon",
@@ -138,7 +123,6 @@
       "fieldName": "Field name",
       "entityKey": "Entity key",
       "fieldCount": "Fields",
-      "fieldCountValue": "{0} fields",
       "showInQuery": "Show in query",
       "defaultColumn": "Show in list",
       "configure": "Configure",
@@ -153,11 +137,7 @@
   "profile": {
     "title": "Profile",
     "tabBasic": "Basic Settings",
-    "tabSecurity": "Security Settings",
     "tabPassword": "Change Password",
-    "tabNotice": "Notifications",
-    "basic": "Basic Profile",
-    "basicTip": "Update your nickname and email; the username cannot be changed",
     "userName": "Username",
     "nickName": "Nickname",
     "nickNamePlaceholder": "Please enter the nickname",
@@ -167,8 +147,6 @@
     "emailInvalid": "Please enter a valid email",
     "saveProfile": "Update Basic Info",
     "updateProfileSuccess": "Profile updated successfully",
-    "password": "Change Password",
-    "passwordTip": "Use the new password the next time you sign in",
     "oldPassword": "Current Password",
     "oldPasswordPlaceholder": "Please enter the current password",
     "newPassword": "New Password",
@@ -178,39 +156,7 @@
     "passwordLengthTip": "Password must be at least 6 characters",
     "passwordMismatch": "The two passwords do not match",
     "savePassword": "Update Password",
-    "updatePasswordSuccess": "Password changed successfully",
-    "security": {
-      "accountPassword": {
-        "label": "Account Password",
-        "description": "Current password strength: Strong"
-      },
-      "phone": {
-        "label": "Security Phone",
-        "description": "No phone number bound"
-      },
-      "question": {
-        "label": "Security Question",
-        "description": "No security question set; a security question helps protect your account"
-      },
-      "mfa": {
-        "label": "MFA Device",
-        "description": "No MFA device bound; bind one for secondary confirmation"
-      }
-    },
-    "notice": {
-      "accountPassword": {
-        "label": "Account Password",
-        "description": "Messages from other users are delivered as in-app notifications"
-      },
-      "systemMessage": {
-        "label": "System Messages",
-        "description": "System messages are delivered as in-app notifications"
-      },
-      "todoTask": {
-        "label": "Todo Tasks",
-        "description": "Todo tasks are delivered as in-app notifications"
-      }
-    }
+    "updatePasswordSuccess": "Password changed successfully"
   },
   "entityQuery": {
     "addCondition": "Add condition",
@@ -221,12 +167,7 @@
     "alignDefault": "Default",
     "alignLeft": "Left",
     "alignRight": "Right",
-    "and": "AND",
-    "batchColumn": "Combine by column",
-    "batchColumnHint": "Each row is one combination; fields inside a row use the connector, rows are joined with OR.",
     "batchEmpty": "Click “Add row” to enter a value set",
-    "batchRow": "Combine by row",
-    "batchRowHint": "Values inside a field column are joined with OR; fields use the connector.",
     "cancel": "Cancel",
     "conditionSetting": "Conditions",
     "copyRow": "Copy",
@@ -237,14 +178,11 @@
     "listConfig": "List config",
     "listConfigHint": "Configure field names, visibility in query and default list columns; reference fields expose their text sub-fields",
     "listConfigSaved": "List configuration saved",
-    "referenceField": "Reference field",
     "fixedColumn": "Frozen",
     "freeze": "Freeze",
     "hide": "Hide",
     "inputPlaceholder": "Enter value",
     "insertRow": "Insert",
-    "leftParen": "Left (",
-    "logic": "Logic",
     "moveDown": "Move down",
     "moveTo": "Move to",
     "moveUp": "Move up",
@@ -270,11 +208,9 @@
       "between": "Between",
       "notBetween": "Not between"
     },
-    "or": "OR",
     "query": "Query",
     "removeRow": "Delete row",
     "reset": "Clear",
-    "rightParen": "Right )",
     "selectPlaceholder": "Select",
     "show": "Show",
     "showColumn": "Show",
@@ -295,7 +231,6 @@
       "date": "Date",
       "time": "Time",
       "dateTime": "DateTime",
-      "enum": "Enum",
       "reference": "Reference",
       "list": "List"
     },

@@ -6,7 +6,14 @@ import type {
 
 import type { QueryFilter, QueryParams, QueryRow, QuerySchema } from '#/api';
 
-import { currentLanguage, getQuerySchemaApi, queryEntityApi } from '#/api';
+import {
+  clearQuerySchemaCache,
+  getQuerySchemaApi,
+  normalizeId,
+  normalizeIds,
+  queryEntityApi,
+} from '#/api';
+import { toQueryParams } from '#/components/entity-query/query-params';
 
 /** 对齐后端 QueryValueConverter.MaxListItems */
 export const MAX_HYDRATE_CHUNK_SIZE = 200;
@@ -14,80 +21,10 @@ export const MAX_HYDRATE_CHUNK_SIZE = 200;
 const LABEL_FIELD_CANDIDATES = ['name', 'title', 'nickName', 'label'];
 const CODE_FIELD_CANDIDATES = ['code', 'number', 'expression', 'userName'];
 
-const schemaCache = new Map<string, Promise<QuerySchema>>();
-
-function schemaCacheKey(entity: string): string {
-  return `${currentLanguage()}::${entity}`;
-}
-
-/**
- * 加载并按当前语言缓存实体查询 schema；请求失败时剔除缓存以允许重试。
- */
-export function loadBaseDataSchema(entity: string): Promise<QuerySchema> {
-  const key = schemaCacheKey(entity);
-  const cached = schemaCache.get(key);
-  if (cached) {
-    return cached;
-  }
-
-  const pending = getQuerySchemaApi(entity).catch((error) => {
-    schemaCache.delete(key);
-    throw error;
-  });
-  schemaCache.set(key, pending);
-  return pending;
-}
-
-/**
- * 清理指定实体或全部实体的 schema 缓存（供列表配置更新及测试使用）。
- */
-export function clearBaseDataSchemaCache(entity?: string) {
-  if (!entity) {
-    schemaCache.clear();
-    return;
-  }
-
-  const suffix = `::${entity}`;
-  for (const key of schemaCache.keys()) {
-    if (key.endsWith(suffix)) {
-      schemaCache.delete(key);
-    }
-  }
-}
-
-export function normalizeSingleId(value: unknown): string | undefined {
-  if (value === undefined || value === null) {
-    return undefined;
-  }
-
-  if (typeof value === 'number') {
-    return Number.isFinite(value) ? String(value) : undefined;
-  }
-
-  if (typeof value === 'string') {
-    const trimmed = value.trim();
-    return trimmed.length > 0 ? trimmed : undefined;
-  }
-
-  return undefined;
-}
-
-export function normalizeIdList(value: unknown): string[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  const seen = new Set<string>();
-  const result: string[] = [];
-  for (const item of value) {
-    const normalized = normalizeSingleId(item);
-    if (normalized && !seen.has(normalized)) {
-      seen.add(normalized);
-      result.push(normalized);
-    }
-  }
-  return result;
-}
+export const loadBaseDataSchema = getQuerySchemaApi;
+export const clearBaseDataSchemaCache = clearQuerySchemaCache;
+export const normalizeSingleId = normalizeId;
+export const normalizeIdList = normalizeIds;
 
 export function resolveBaseDataFields(
   schema: QuerySchema | undefined,
@@ -209,7 +146,7 @@ export function resolveDropdownColumns(
 }
 
 export function getRowId(row: QueryRow, valueField: string): string {
-  return normalizeSingleId(row[valueField]) ?? '';
+  return normalizeId(row[valueField]) ?? '';
 }
 
 export function buildDropdownQueryParams(options: {
@@ -218,25 +155,13 @@ export function buildDropdownQueryParams(options: {
   pageSize?: number;
   sorts?: QueryParams['sorts'];
 }): QueryParams {
-  const params: QueryParams = {
+  return toQueryParams({
+    filters: options.filters,
+    keyword: options.keyword,
     page: 1,
     pageSize: options.pageSize ?? 10,
-  };
-
-  const keyword = options.keyword?.trim();
-  if (keyword) {
-    params.keyword = keyword;
-  }
-
-  if (options.filters && options.filters.length > 0) {
-    params.filters = options.filters;
-  }
-
-  if (options.sorts && options.sorts.length > 0) {
-    params.sorts = options.sorts;
-  }
-
-  return params;
+    sorts: options.sorts,
+  });
 }
 
 /**
@@ -249,7 +174,7 @@ export async function hydrateBaseDataRecords(
   cache: Map<string, QueryRow>,
   valueField: string,
 ): Promise<Map<string, QueryRow>> {
-  const missing = normalizeIdList(ids).filter((id) => !cache.has(id));
+  const missing = normalizeIds(ids).filter((id) => !cache.has(id));
   if (!entity || missing.length === 0) {
     return cache;
   }

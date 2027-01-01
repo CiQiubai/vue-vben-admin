@@ -11,6 +11,7 @@ import {
   createMessageLoader,
   createUiLocale,
   defineLocaleConfig,
+  i18n,
 } from '@vben/locales';
 import { vxeLocaleAdapter, vxeLocales } from '@vben/plugins/vxe-table/locales';
 import {
@@ -51,6 +52,33 @@ const localeConfig = defineLocaleConfig({
 });
 
 export type AppLocale = keyof typeof localeConfig.languages;
+
+export const DEFAULT_LOCALE: AppLocale = 'zh-CN';
+export const SUPPORTED_LOCALES: readonly AppLocale[] = ['zh-CN', 'en-US'];
+
+export function tryNormalizeLocale(language?: string): AppLocale | undefined {
+  const raw = (language ?? '').trim();
+  if (!raw) {
+    return undefined;
+  }
+
+  const primary = raw.split(/[,;]/, 1)[0]?.trim().toLowerCase() ?? '';
+  if (primary === 'zh' || primary.startsWith('zh-')) {
+    return 'zh-CN';
+  }
+  if (primary === 'en' || primary.startsWith('en-')) {
+    return 'en-US';
+  }
+  return undefined;
+}
+
+export function normalizeLocale(language?: string): AppLocale {
+  return tryNormalizeLocale(language) ?? DEFAULT_LOCALE;
+}
+
+export function getCurrentLocale(): AppLocale {
+  return normalizeLocale(i18n.global.locale.value ?? '');
+}
 
 async function setupI18n(app: App, options: LocaleSetupOptions = {}) {
   await coreSetup(app, {

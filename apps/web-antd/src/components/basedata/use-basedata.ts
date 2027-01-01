@@ -28,6 +28,7 @@ export function useBaseData(props: BaseDataCommonProps) {
 
   let searchSeq = 0;
   let hydrateSeq = 0;
+  let lastSearchedKeyword: string | undefined;
   let debounceTimer: ReturnType<typeof setTimeout> | undefined;
 
   const fieldContext = computed(() =>
@@ -101,10 +102,21 @@ export function useBaseData(props: BaseDataCommonProps) {
     }
   }
 
-  async function searchNow(keyword?: string) {
+  async function searchNow(keyword?: string, optionsArg?: { force?: boolean }) {
     if (!props.entity) {
       options.value = [];
       total.value = 0;
+      lastSearchedKeyword = undefined;
+      return;
+    }
+
+    const normalizedKeyword = (keyword ?? '').trim();
+    if (
+      !optionsArg?.force &&
+      normalizedKeyword === '' &&
+      lastSearchedKeyword === '' &&
+      options.value.length > 0
+    ) {
       return;
     }
 
@@ -118,7 +130,7 @@ export function useBaseData(props: BaseDataCommonProps) {
 
       const params = buildDropdownQueryParams({
         filters: props.filters,
-        keyword,
+        keyword: normalizedKeyword,
         pageSize: props.dropdownPageSize ?? 10,
         sorts: props.sorts,
       });
@@ -129,12 +141,14 @@ export function useBaseData(props: BaseDataCommonProps) {
 
       options.value = result.items;
       total.value = result.total;
+      lastSearchedKeyword = normalizedKeyword;
       cacheRows(result.items);
       activeIndex.value = result.items.length > 0 ? 0 : -1;
     } catch {
       if (seq === searchSeq) {
         options.value = [];
         total.value = 0;
+        lastSearchedKeyword = undefined;
         activeIndex.value = -1;
       }
     } finally {
@@ -206,11 +220,14 @@ export function useBaseData(props: BaseDataCommonProps) {
   }
 
   watch(
-    () => props.entity,
-    () => {
+    () => [props.entity, props.filters, props.sorts] as const,
+    ([nextEntity], [prevEntity]) => {
       cancelPendingSearch();
-      schema.value = undefined;
-      recordMap.clear();
+      lastSearchedKeyword = undefined;
+      if (nextEntity !== prevEntity) {
+        schema.value = undefined;
+        recordMap.clear();
+      }
       options.value = [];
       total.value = 0;
       activeIndex.value = -1;

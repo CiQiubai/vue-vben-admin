@@ -1,10 +1,12 @@
 import { requestClient } from '#/api/request';
+import { getCurrentLocale } from '#/locales';
+
+import { normalizeId, normalizeIds } from './entity';
 
 export type QueryFieldType =
   | 'boolean'
   | 'date'
   | 'dateTime'
-  | 'enum'
   | 'list'
   | 'number'
   | 'reference'
@@ -48,7 +50,6 @@ export interface QueryField {
   key: string;
   label: string;
   operators: QueryOperatorName[];
-  options?: QueryFieldOption[];
   /** 引用子列的父字段键；本体字段为空 */
   parentKey?: string;
   quickFilter: boolean;
@@ -97,11 +98,6 @@ export interface QueryPageResult {
   total: number;
 }
 
-export interface QueryEntityOption {
-  key: string;
-  title?: string;
-}
-
 export interface QueryLanguageName {
   language: string;
   name: string;
@@ -148,14 +144,48 @@ export interface UpdateQueryEntityConfig {
   showInQuery?: boolean;
 }
 
-/** 某个实体对当前用户开放的字段描述 */
-export async function getQuerySchemaApi(entity: string) {
-  return requestClient.get<QuerySchema>(`/entity-query/${entity}/schema`);
+const MAX_IN_CHUNK_SIZE = 200;
+const schemaCache = new Map<string, Promise<QuerySchema>>();
+
+function schemaCacheKey(entity: string): string {
+  return `${getCurrentLocale()}::${entity}`;
 }
 
-/** 当前用户可查询的实体 */
-export async function getQueryEntitiesApi() {
-  return requestClient.get<QueryEntityOption[]>('/entity-query/entities');
+/**
+ * 获取实体的查询字段描述，内置按语言隔离的并发去重缓存（供 EntityQueryGrid 与 BaseData 共用）。
+ */
+export function getQuerySchemaApi(entity: string): Promise<QuerySchema> {
+  const key = schemaCacheKey(entity);
+  const cached = schemaCache.get(key);
+  if (cached) {
+    return cached;
+  }
+
+  const pending = requestClient
+    .get<QuerySchema>(`/entity-query/${entity}/schema`)
+    .catch((error) => {
+      schemaCache.delete(key);
+      throw error;
+    });
+  schemaCache.set(key, pending);
+  return pending;
+}
+
+/**
+ * 清理指定实体或全部实体的查询 schema 缓存。
+ */
+export function clearQuerySchemaCache(entity?: string) {
+  if (!entity) {
+    schemaCache.clear();
+    return;
+  }
+
+  const suffix = `::${entity}`;
+  for (const key of schemaCache.keys()) {
+    if (key.endsWith(suffix)) {
+      schemaCache.delete(key);
+    }
+  }
 }
 
 /** 执行实体查询 */
@@ -166,17 +196,48 @@ export async function queryEntityApi(entity: string, params: QueryParams) {
   );
 }
 
-/** 引用字段候选项 */
-export async function getQueryFieldOptionsApi(
+/**
+ * 按 ID 列表精准反查关联实体展示名称（使用 `in` 分块过滤，空列表 0 请求，避免全表 200 条截断）。
+ */
+export async function resolveEntityLabelsApi(
   entity: string,
-  field: string,
-  keyword?: string,
-  limit = 20,
-) {
-  return requestClient.get<QueryFieldOption[]>(
-    `/entity-query/${entity}/fields/${field}/options`,
-    { params: { keyword, limit } },
+  ids: string[],
+  labelField = 'name',
+): Promise<string[]> {
+  const normalized = normalizeIds(ids);
+  if (normalized.length === 0) {
+    return [];
+  }
+
+  const chunks: string[][] = [];
+  for (let i = 0; i < normalized.length; i += MAX_IN_CHUNK_SIZE) {
+    chunks.push(normalized.slice(i, i + MAX_IN_CHUNK_SIZE));
+  }
+
+  const pages = await Promise.all(
+    chunks.map((chunk) =>
+      queryEntityApi(entity, {
+        columns: ['id', labelField],
+        filters: [{ field: 'id', operator: 'in', value: chunk }],
+        page: 1,
+        pageSize: chunk.length,
+      }),
+    ),
   );
+
+  const map = new Map<string, string>();
+  for (const page of pages) {
+    for (const row of page.items) {
+      const id = normalizeId(row.id);
+      if (id) {
+        map.set(id, String(row[labelField] ?? ''));
+      }
+    }
+  }
+
+  return normalized
+    .map((id) => map.get(id))
+    .filter((label): label is string => Boolean(label));
 }
 
 /** 实体管理列表 */
@@ -191,10 +252,15 @@ export async function getQueryConfigEntityApi(entityKey: string) {
   );
 }
 
-/** 保存实体的显示开关、多语言名称与字段配置；未提供的部分保持不变 */
+/** 保存实体的显示开关、多语言名称与字段配置；成功后自动失效该实体的 schema 缓存。 */
 export async function saveQueryConfigEntityApi(
   entityKey: string,
   data: UpdateQueryEntityConfig,
 ) {
-  return requestClient.put(`/query-config/entities/${entityKey}`, data);
+  const result = await requestClient.put(
+    `/query-config/entities/${entityKey}`,
+    data,
+  );
+  clearQuerySchemaCache(entityKey);
+  return result;
 }

@@ -1,26 +1,11 @@
 import {
   deleteEntityApi,
   getEntityApi,
-  localeToMultilinguals,
   resolveLocaleText,
   saveEntityApi,
   toLocaleString,
   updateEntityApi,
 } from './entity';
-import { queryEntityApi } from './entity-query';
-
-export interface PermissionLanguageItem {
-  description?: string;
-  language: string;
-  name: string;
-}
-
-export interface PermissionOption {
-  expression: string;
-  id: string;
-  multilinguals?: PermissionLanguageItem[];
-  name: string;
-}
 
 export interface PermissionCreateParams {
   description?: string;
@@ -32,15 +17,14 @@ export interface PermissionDetail {
   description?: string;
   expression: string;
   id: string;
-  multilinguals?: PermissionLanguageItem[];
   name: string;
 }
 
 export interface PermissionUpdateParams {
+  description?: string;
   expression: string;
   id: string;
   name: string;
-  description?: string;
 }
 
 export async function createPermissionApi(data: PermissionCreateParams) {
@@ -51,43 +35,13 @@ export async function createPermissionApi(data: PermissionCreateParams) {
   });
 }
 
-export async function getAllPermissionsApi() {
-  const result = await queryEntityApi('permission', {
-    columns: ['id', 'expression', 'name', 'description'],
-    pageSize: 200,
-    sorts: [{ desc: false, field: 'id' }],
-  });
-  return result.items.map((row) => ({
-    description: row.description,
-    expression: String(row.expression ?? ''),
-    id: String(row.id),
-    name: String(row.name ?? row.expression ?? ''),
-    multilinguals: [],
-  })) satisfies PermissionOption[];
-}
-
 export async function getPermissionDetailApi(id: number | string) {
   const data = await getEntityApi('permission', id);
-  const name = resolveLocaleText(data.name, String(data.expression ?? ''));
-  const description = resolveLocaleText(data.description);
-  const nameLocales = localeToMultilinguals(data.name);
-  const descriptionLocales = localeToMultilinguals(data.description);
-  const languages = new Set([
-    ...nameLocales.map((item) => item.language),
-    ...descriptionLocales.map((item) => item.language),
-  ]);
   return {
-    description,
+    description: resolveLocaleText(data.description),
     expression: String(data.expression ?? ''),
     id: data.id,
-    multilinguals: [...languages].map((language) => ({
-      description:
-        descriptionLocales.find((item) => item.language === language)?.name ??
-        '',
-      language,
-      name: nameLocales.find((item) => item.language === language)?.name ?? '',
-    })),
-    name,
+    name: resolveLocaleText(data.name, String(data.expression ?? '')),
   } satisfies PermissionDetail;
 }
 

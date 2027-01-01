@@ -17,19 +17,14 @@ import {
   resolveDropdownColumns,
 } from './basedata-helpers';
 
-const { getQuerySchemaApi, queryEntityApi } = vi.hoisted(() => ({
-  getQuerySchemaApi: vi.fn(),
-  queryEntityApi: vi.fn(),
+const { get, post } = vi.hoisted(() => ({
+  get: vi.fn(),
+  post: vi.fn(),
 }));
 
-vi.mock('#/api', async (importOriginal) => {
-  const actual = await importOriginal<typeof import('#/api')>();
-  return {
-    ...actual,
-    getQuerySchemaApi,
-    queryEntityApi,
-  };
-});
+vi.mock('#/api/request', () => ({
+  requestClient: { get, post },
+}));
 
 function createSchema(overrides: Partial<QuerySchema> = {}): QuerySchema {
   return {
@@ -82,8 +77,8 @@ function createSchema(overrides: Partial<QuerySchema> = {}): QuerySchema {
 describe('basedata-helpers', () => {
   beforeEach(() => {
     clearBaseDataSchemaCache();
-    getQuerySchemaApi.mockReset();
-    queryEntityApi.mockReset();
+    get.mockReset();
+    post.mockReset();
     i18n.global.locale.value = 'zh-CN';
   });
 
@@ -96,7 +91,7 @@ describe('basedata-helpers', () => {
     it('caches schema per entity and locale and supports manual invalidation', async () => {
       const zhSchema = createSchema({ title: '权限' });
       const enSchema = createSchema({ title: 'Permissions' });
-      getQuerySchemaApi
+      get
         .mockResolvedValueOnce(zhSchema)
         .mockResolvedValueOnce(enSchema)
         .mockResolvedValueOnce(zhSchema);
@@ -105,24 +100,24 @@ describe('basedata-helpers', () => {
       const second = await loadBaseDataSchema('permission');
       expect(first).toBe(zhSchema);
       expect(second).toBe(zhSchema);
-      expect(getQuerySchemaApi).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledTimes(1);
 
       // Switching locale uses an isolated cache entry.
       i18n.global.locale.value = 'en-US';
       const enResult = await loadBaseDataSchema('permission');
       expect(enResult).toBe(enSchema);
-      expect(getQuerySchemaApi).toHaveBeenCalledTimes(2);
+      expect(get).toHaveBeenCalledTimes(2);
 
       // Clearing cache forces a fresh fetch.
       i18n.global.locale.value = 'zh-CN';
       clearBaseDataSchemaCache('permission');
       await loadBaseDataSchema('permission');
-      expect(getQuerySchemaApi).toHaveBeenCalledTimes(3);
+      expect(get).toHaveBeenCalledTimes(3);
     });
 
     it('evicts rejected promises from cache so subsequent calls can retry', async () => {
       const schema = createSchema();
-      getQuerySchemaApi
+      get
         .mockRejectedValueOnce(new Error('network error'))
         .mockResolvedValueOnce(schema);
 
@@ -130,7 +125,7 @@ describe('basedata-helpers', () => {
         'network error',
       );
       await expect(loadBaseDataSchema('permission')).resolves.toBe(schema);
-      expect(getQuerySchemaApi).toHaveBeenCalledTimes(2);
+      expect(get).toHaveBeenCalledTimes(2);
     });
   });
 
@@ -268,7 +263,7 @@ describe('basedata-helpers', () => {
         ['1', { id: '1', name: 'Cached' }],
       ]);
 
-      queryEntityApi.mockImplementation(async (_entity, params) => {
+      post.mockImplementation(async (_url, params) => {
         const chunk = params.filters[0].value as string[];
         return {
           items: chunk.map((id) => ({ id, name: `Item ${id}` })),
@@ -278,8 +273,8 @@ describe('basedata-helpers', () => {
 
       await hydrateBaseDataRecords('role', ids, cache, 'id');
 
-      expect(queryEntityApi).toHaveBeenCalledTimes(2);
-      expect(queryEntityApi.mock.calls[0]?.[1]).toEqual({
+      expect(post).toHaveBeenCalledTimes(2);
+      expect(post.mock.calls[0]?.[1]).toEqual({
         filters: [
           {
             field: 'id',
@@ -290,7 +285,7 @@ describe('basedata-helpers', () => {
         page: 1,
         pageSize: MAX_HYDRATE_CHUNK_SIZE,
       });
-      expect(queryEntityApi.mock.calls[1]?.[1]).toEqual({
+      expect(post.mock.calls[1]?.[1]).toEqual({
         filters: [
           {
             field: 'id',

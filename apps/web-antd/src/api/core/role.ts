@@ -1,18 +1,11 @@
 import {
+  basedataLabels,
   deleteEntityApi,
-  entryIds,
   getEntityApi,
+  normalizeIds,
   saveEntityApi,
-  toEntryRows,
   updateEntityApi,
 } from './entity';
-import { queryEntityApi } from './entity-query';
-import { getAllPermissionsApi } from './permission';
-
-export interface RoleOption {
-  id: string;
-  name: string;
-}
 
 export interface RoleCreateParams {
   name: string;
@@ -35,43 +28,24 @@ export interface RoleUpdateParams {
 export async function createRoleApi(data: RoleCreateParams) {
   return saveEntityApi('role', {
     name: data.name,
-    permissions: toEntryRows(data.permissionIds, 'permissionId'),
+    permissions: normalizeIds(data.permissionIds),
   });
-}
-
-export async function getAllRolesApi() {
-  const result = await queryEntityApi('role', {
-    columns: ['id', 'name'],
-    pageSize: 200,
-    sorts: [{ desc: false, field: 'id' }],
-  });
-  return result.items.map((row) => ({
-    id: String(row.id),
-    name: String(row.name ?? ''),
-  })) satisfies RoleOption[];
 }
 
 export async function getRoleDetailApi(id: number | string) {
   const data = await getEntityApi('role', id);
-  const permissionIds = entryIds(data, 'permissions', 'permissionId');
-  const permissions = await getAllPermissionsApi();
-  const names = new Map(
-    permissions.map((item) => [item.id, item.name] as const),
-  );
   return {
     id: data.id,
     name: String(data.name ?? ''),
-    permissionIds,
-    permissionNames: permissionIds
-      .map((permissionId) => names.get(permissionId))
-      .filter(Boolean) as string[],
+    permissionIds: normalizeIds(data.permissions),
+    permissionNames: basedataLabels(data.permissions, 'name', 'expression'),
   } satisfies RoleDetail;
 }
 
 export async function updateRoleApi(data: RoleUpdateParams) {
   return updateEntityApi('role', data.id, {
     name: data.name,
-    permissions: toEntryRows(data.permissionIds, 'permissionId'),
+    permissions: normalizeIds(data.permissionIds),
   });
 }
 

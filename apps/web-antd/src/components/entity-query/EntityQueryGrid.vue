@@ -4,7 +4,7 @@ import type { EntityFilterState } from './filter-expression';
 import type { VbenFormSchema } from '#/adapter/form';
 import type { QueryField, QueryRow, QuerySchema } from '#/api';
 
-import { computed, onMounted, ref, useSlots } from 'vue';
+import { computed, defineAsyncComponent, onMounted, ref, useSlots } from 'vue';
 
 import { $t } from '@vben/locales';
 
@@ -13,7 +13,6 @@ import { Button, Tag } from 'ant-design-vue';
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
 import { getQuerySchemaApi, queryEntityApi } from '#/api';
 
-import EntityFilterDialog from './EntityFilterDialog.vue';
 import {
   buildEntityFilters,
   countFilterConditions,
@@ -35,8 +34,13 @@ const props = defineProps<{
   title?: string;
 }>();
 
+const EntityFilterDialog = defineAsyncComponent(
+  () => import('./EntityFilterDialog.vue'),
+);
+
 const slots = useSlots();
 const schema = ref<QuerySchema>();
+const dialogMounted = ref(false);
 const dialogOpen = ref(false);
 const applied = ref<EntityFilterState>(createDefaultFilterState());
 
@@ -156,6 +160,10 @@ function buildQuickSchema(querySchema: QuerySchema): VbenFormSchema[] {
 }
 
 function componentOf(field: QueryField) {
+  if (field.type === 'reference' || field.reference) {
+    return 'MultiBaseData';
+  }
+
   switch (field.type) {
     case 'boolean': {
       return 'Select';
@@ -163,12 +171,6 @@ function componentOf(field: QueryField) {
     case 'date':
     case 'dateTime': {
       return 'RangePicker';
-    }
-    case 'enum': {
-      return 'Select';
-    }
-    case 'reference': {
-      return 'MultiBaseData';
     }
     case 'number': {
       return 'InputNumber';
@@ -180,6 +182,15 @@ function componentOf(field: QueryField) {
 }
 
 function componentPropsOf(field: QueryField) {
+  if (field.reference) {
+    return {
+      entity: field.reference.entity,
+      labelField: field.reference.labelField,
+      placeholder: $t('page.entityQuery.selectPlaceholder'),
+      valueField: field.reference.valueField,
+    };
+  }
+
   switch (field.type) {
     case 'boolean': {
       return {
@@ -199,21 +210,6 @@ function componentPropsOf(field: QueryField) {
       return {
         showTime: true,
         valueFormat: 'YYYY-MM-DDTHH:mm:ss',
-      };
-    }
-    case 'enum': {
-      return {
-        mode: 'multiple',
-        options: field.options ?? [],
-        placeholder: $t('page.entityQuery.selectPlaceholder'),
-      };
-    }
-    case 'reference': {
-      return {
-        entity: field.reference?.entity ?? '',
-        labelField: field.reference?.labelField,
-        placeholder: $t('page.entityQuery.selectPlaceholder'),
-        valueField: field.reference?.valueField,
       };
     }
     default: {
@@ -241,6 +237,11 @@ async function onFilterApply(state: EntityFilterState) {
   await gridApi.query();
 }
 
+function openFilterDialog() {
+  dialogMounted.value = true;
+  dialogOpen.value = true;
+}
+
 /** 供 action 插槽在删除等操作后刷新列表。 */
 function refreshGrid() {
   return gridApi.query();
@@ -256,7 +257,7 @@ function refreshGrid() {
             <slot name="toolbar-tools"></slot>
             <Button
               :type="filterCount > 0 ? 'primary' : 'default'"
-              @click="dialogOpen = true"
+              @click="openFilterDialog"
             >
               {{ $t('page.entityQuery.filters') }}
               <span v-if="filterCount > 0">({{ filterCount }})</span>
@@ -281,6 +282,7 @@ function refreshGrid() {
     </div>
 
     <EntityFilterDialog
+      v-if="dialogMounted && schema"
       :applied="applied"
       :open="dialogOpen"
       :schema="schema"

@@ -2,28 +2,25 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Card, message } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createRoleApi } from '#/api';
 
+import SystemFormPage from '../shared/SystemFormPage.vue';
 import { createRoleFormSchema } from './role-schema';
 
 defineOptions({ name: 'SystemRoleCreate' });
 
 const router = useRouter();
-
 const submitting = ref(false);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     colon: true,
-    componentProps: {
-      class: 'w-full',
-    },
+    componentProps: { class: 'w-full' },
   },
   handleSubmit: async (values) => {
     await createRoleApi({
@@ -34,7 +31,7 @@ const [Form, formApi] = useVbenForm({
     await router.push('/system/role');
   },
   layout: 'horizontal',
-  schema: createRoleFormSchema('create'),
+  schema: createRoleFormSchema(),
   showDefaultActions: false,
   wrapperClass: 'grid-cols-1 md:grid-cols-2',
 });
@@ -52,22 +49,12 @@ async function handleSave() {
 </script>
 
 <template>
-  <Page :title="$t('page.system.role.createTitle')">
-    <Card>
-      <Form>
-        <template #default>
-          <div
-            class="col-span-full flex w-full items-center justify-end gap-3 self-center pb-4"
-          >
-            <Button @click="router.push('/system/role')">
-              {{ $t('page.system.back') }}
-            </Button>
-            <Button type="primary" :loading="submitting" @click="handleSave">
-              {{ $t('page.system.save') }}
-            </Button>
-          </div>
-        </template>
-      </Form>
-    </Card>
-  </Page>
+  <SystemFormPage
+    back-to="/system/role"
+    :submitting="submitting"
+    :title="$t('page.system.role.createTitle')"
+    @save="handleSave"
+  >
+    <Form />
+  </SystemFormPage>
 </template>

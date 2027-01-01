@@ -36,8 +36,16 @@ const activeKey = ref<string>();
 const moveToOpen = ref(false);
 const moveToIndex = ref(1);
 
+const fieldLabelMap = computed(
+  () => new Map(props.fields.map((field) => [field.key, field.label] as const)),
+);
+
+const activeIndex = computed(() =>
+  columns.value.findIndex((column) => column.key === activeKey.value),
+);
+
 const activeRow = computed(() =>
-  columns.value.find((column) => column.key === activeKey.value),
+  activeIndex.value >= 0 ? columns.value[activeIndex.value] : undefined,
 );
 
 const visibleCount = computed(
@@ -63,11 +71,7 @@ const alignMenuItems = computed(() => [
 ]);
 
 function labelOf(key: string) {
-  return props.fields.find((field) => field.key === key)?.label ?? key;
-}
-
-function activeIndex() {
-  return columns.value.findIndex((column) => column.key === activeKey.value);
+  return fieldLabelMap.value.get(key) ?? key;
 }
 
 function setVisible(visible: boolean) {
@@ -83,7 +87,7 @@ function setFixed(fixed: boolean) {
 }
 
 function move(offset: number) {
-  const index = activeIndex();
+  const index = activeIndex.value;
   const target = index + offset;
   if (index < 0 || target < 0 || target >= columns.value.length) {
     return;
@@ -100,12 +104,12 @@ function openMoveTo() {
     return;
   }
 
-  moveToIndex.value = activeIndex() + 1;
+  moveToIndex.value = activeIndex.value + 1;
   moveToOpen.value = true;
 }
 
 function applyMoveTo() {
-  const index = activeIndex();
+  const index = activeIndex.value;
   const target = Math.min(
     Math.max(moveToIndex.value - 1, 0),
     columns.value.length - 1,
@@ -198,7 +202,7 @@ function toggleAllFixed(checked: boolean) {
           {{ $t('page.entityQuery.unfreeze') }}
         </Button>
         <Button
-          :disabled="!activeRow || activeIndex() <= 0"
+          :disabled="!activeRow || activeIndex <= 0"
           size="small"
           type="link"
           @click="move(-1)"
@@ -206,7 +210,7 @@ function toggleAllFixed(checked: boolean) {
           {{ $t('page.entityQuery.moveUp') }}
         </Button>
         <Button
-          :disabled="!activeRow || activeIndex() >= columns.length - 1"
+          :disabled="!activeRow || activeIndex >= columns.length - 1"
           size="small"
           type="link"
           @click="move(1)"

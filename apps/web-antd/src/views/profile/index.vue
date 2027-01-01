@@ -16,9 +16,7 @@ import {
 } from '@vben-core/shadcn-ui';
 
 import ProfileBaseSetting from './base-setting.vue';
-import ProfileNotificationSetting from './notification-setting.vue';
 import ProfilePasswordSetting from './password-setting.vue';
-import ProfileSecuritySetting from './security-setting.vue';
 
 defineOptions({ name: 'Profile' });
 
@@ -27,9 +25,7 @@ const activeTab = ref('basic');
 
 const tabs = computed(() => [
   { label: $t('page.profile.tabBasic'), value: 'basic' },
-  { label: $t('page.profile.tabSecurity'), value: 'security' },
   { label: $t('page.profile.tabPassword'), value: 'password' },
-  { label: $t('page.profile.tabNotice'), value: 'notice' },
 ]);
 </script>
 
@@ -65,9 +61,7 @@ const tabs = computed(() => [
       </Card>
       <Card class="ml-4 w-5/6 flex-auto p-8">
         <ProfileBaseSetting v-if="activeTab === 'basic'" />
-        <ProfileSecuritySetting v-else-if="activeTab === 'security'" />
         <ProfilePasswordSetting v-else-if="activeTab === 'password'" />
-        <ProfileNotificationSetting v-else-if="activeTab === 'notice'" />
       </Card>
     </div>
   </Page>

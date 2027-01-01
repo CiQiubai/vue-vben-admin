@@ -69,13 +69,13 @@ export function createBatchDraft(fields: QueryField[] = []): BatchDraft {
 }
 
 export function createColumnSettings(schema: QuerySchema): ColumnSetting[] {
-  const defaults = new Set(resolveDefaultColumns(schema));
-  const candidates = schema.fields;
+  const defaultColumns = resolveDefaultColumns(schema);
+  const defaults = new Set(defaultColumns);
   const order = new Map(
-    resolveDefaultColumns(schema).map((key, index) => [key, index] as const),
+    defaultColumns.map((key, index) => [key, index] as const),
   );
 
-  return candidates
+  return schema.fields
     .toSorted(
       (left, right) =>
         (order.get(left.key) ?? Number.MAX_SAFE_INTEGER) -
@@ -154,13 +154,13 @@ function defaultOperatorOf(field?: QueryField): QueryOperatorName {
 function buildEqualsFilter(
   fieldKey: string,
   value: unknown,
-  fields: QueryField[],
+  fieldMap: Map<string, QueryField>,
 ): QueryFilter | undefined {
   if (value === undefined || value === null || value === '') {
     return undefined;
   }
 
-  const field = fields.find((item) => item.key === fieldKey);
+  const field = fieldMap.get(fieldKey);
   return {
     field: fieldKey,
     operator: defaultOperatorOf(field),
@@ -187,10 +187,11 @@ export function batchDraftToFilters(
     return [];
   }
 
+  const fieldMap = new Map(fields.map((field) => [field.key, field] as const));
   const filters: QueryFilter[] = [];
   for (const row of batch.rows) {
     keys.forEach((key, index) => {
-      const filter = buildEqualsFilter(key, row[index], fields);
+      const filter = buildEqualsFilter(key, row[index], fieldMap);
       if (filter) {
         filters.push(filter);
       }

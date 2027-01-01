@@ -2,28 +2,25 @@
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Card, message } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createUserApi } from '#/api';
 
+import SystemFormPage from '../shared/SystemFormPage.vue';
 import { createUserFormSchema } from './user-schema';
 
 defineOptions({ name: 'SystemUserCreate' });
 
 const router = useRouter();
-
 const submitting = ref(false);
 
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     colon: true,
-    componentProps: {
-      class: 'w-full',
-    },
+    componentProps: { class: 'w-full' },
   },
   handleSubmit: async (values) => {
     await createUserApi({
@@ -55,22 +52,12 @@ async function handleSave() {
 </script>
 
 <template>
-  <Page :title="$t('page.system.user.createTitle')">
-    <Card>
-      <Form>
-        <template #default>
-          <div
-            class="col-span-full flex w-full items-center justify-end gap-3 self-center pb-4"
-          >
-            <Button @click="router.push('/system/user')">
-              {{ $t('page.system.back') }}
-            </Button>
-            <Button type="primary" :loading="submitting" @click="handleSave">
-              {{ $t('page.system.save') }}
-            </Button>
-          </div>
-        </template>
-      </Form>
-    </Card>
-  </Page>
+  <SystemFormPage
+    back-to="/system/user"
+    :submitting="submitting"
+    :title="$t('page.system.user.createTitle')"
+    @save="handleSave"
+  >
+    <Form />
+  </SystemFormPage>
 </template>

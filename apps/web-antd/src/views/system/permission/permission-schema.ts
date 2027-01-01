@@ -5,9 +5,7 @@ import { $t } from '@vben/locales';
 /**
  * 权限表单：名称与描述直接编辑当前界面语言的文案，切换界面语言即可编辑其他语言。
  */
-export function createPermissionFormSchema(
-  _mode: 'create' | 'edit',
-): VbenFormSchema[] {
+export function createPermissionFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',

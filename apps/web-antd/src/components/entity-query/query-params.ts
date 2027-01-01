@@ -84,6 +84,15 @@ export function buildQuickFilters(
       continue;
     }
 
+    if (field.type === 'reference' || field.reference) {
+      filters.push(
+        Array.isArray(value)
+          ? { field: field.key, operator: 'in', value }
+          : { field: field.key, operator: 'equals', value },
+      );
+      continue;
+    }
+
     switch (field.type) {
       case 'date':
       case 'dateTime': {
@@ -100,15 +109,6 @@ export function buildQuickFilters(
             value: toIsoString(value),
           });
         }
-        break;
-      }
-      case 'enum':
-      case 'reference': {
-        filters.push(
-          Array.isArray(value)
-            ? { field: field.key, operator: 'in', value }
-            : { field: field.key, operator: 'equals', value },
-        );
         break;
       }
       case 'boolean':
@@ -193,10 +193,6 @@ export function toQueryParams(options: {
   }
 
   return params;
-}
-
-export function findField(fields: QueryField[], key: string) {
-  return fields.find((field) => field.key === key);
 }
 
 export function resolveDefaultColumns(schema: {

@@ -154,33 +154,53 @@ const selectedCountText = computed(() =>
 
 function setDraftSelection(ids: string[], records: Map<string, QueryRow>) {
   draftSelectedOrder.value = ids;
-  draftSelectedRecords.value = new Map(records);
+  draftSelectedRecords.value = records;
+}
+
+function addDraftRows(rows: QueryRow[]): QueryRow[] {
+  const keyField = fieldContext.value.valueField;
+  const nextOrder = [...draftSelectedOrder.value];
+  const selectedSet = new Set(nextOrder);
+  const nextRecords = new Map(draftSelectedRecords.value);
+  const overflowRows: QueryRow[] = [];
+  let changed = false;
+
+  for (const row of rows) {
+    const id = getRowId(row, keyField);
+    if (!id) {
+      continue;
+    }
+
+    if (selectedSet.has(id)) {
+      nextRecords.set(id, row);
+      changed = true;
+      continue;
+    }
+
+    if (
+      props.multiple &&
+      props.maxCount &&
+      nextOrder.length >= props.maxCount
+    ) {
+      overflowRows.push(row);
+      continue;
+    }
+
+    selectedSet.add(id);
+    nextOrder.push(id);
+    nextRecords.set(id, row);
+    changed = true;
+  }
+
+  if (changed) {
+    setDraftSelection(nextOrder, nextRecords);
+  }
+
+  return overflowRows;
 }
 
 function addDraftRow(row: QueryRow): boolean {
-  const id = getRowId(row, fieldContext.value.valueField);
-  if (!id) {
-    return false;
-  }
-
-  const nextRecords = new Map(draftSelectedRecords.value);
-  nextRecords.set(id, row);
-
-  if (draftSelectedOrder.value.includes(id)) {
-    draftSelectedRecords.value = nextRecords;
-    return true;
-  }
-
-  if (
-    props.multiple &&
-    props.maxCount &&
-    draftSelectedOrder.value.length >= props.maxCount
-  ) {
-    return false;
-  }
-
-  setDraftSelection([...draftSelectedOrder.value, id], nextRecords);
-  return true;
+  return addDraftRows([row]).length === 0;
 }
 
 function removeDraftId(id: string) {
@@ -283,22 +303,12 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
         return;
       }
 
-      let overflow = false;
-      const overflowRows: QueryRow[] = [];
-      for (const row of rows) {
-        if (!addDraftRow(row)) {
-          overflow = true;
-          overflowRows.push(row);
-        }
-      }
-
-      if (overflow && props.maxCount) {
+      const overflowRows = addDraftRows(rows);
+      if (overflowRows.length > 0 && props.maxCount) {
         message.warning(
           $t('page.basedata.maxCountTip', { max: props.maxCount }),
         );
-        if (overflowRows.length > 0) {
-          gridApi.grid?.setCheckboxRow(overflowRows, false);
-        }
+        gridApi.grid?.setCheckboxRow(overflowRows, false);
       }
     },
     checkboxChange: ({ checked, row }: any) => {
@@ -376,11 +386,12 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
 
           // 把当前页命中的已选记录刷新进草稿缓存，确保展示文案最新。
           const keyField = fieldContext.value.valueField;
+          const selectedSet = new Set(draftSelectedOrder.value);
           let updated = false;
           const nextRecords = new Map(draftSelectedRecords.value);
           for (const row of result.items) {
             const id = getRowId(row, keyField);
-            if (id && draftSelectedOrder.value.includes(id)) {
+            if (id && selectedSet.has(id)) {
               nextRecords.set(id, row);
               updated = true;
             }
@@ -419,29 +430,26 @@ async function initializeModal() {
 
   const keyField = props.valueField || loaded.keyField || 'id';
   const initialIds = normalizeIdList(props.selectedIds);
+  const initialIdSet = new Set(initialIds);
   const initialMap = new Map<string, QueryRow>();
   for (const row of props.selectedRecords ?? []) {
     const id = getRowId(row, keyField);
-    if (id && initialIds.includes(id)) {
+    if (id && initialIdSet.has(id)) {
       initialMap.set(id, row);
     }
   }
 
   setDraftSelection(initialIds, initialMap);
 
-  if (initialIds.some((id) => !initialMap.has(id))) {
-    try {
-      await hydrateBaseDataRecords(
-        props.entity,
-        initialIds,
-        initialMap,
-        keyField,
-      );
-      setDraftSelection(initialIds, initialMap);
-    } catch {
-      // 反查失败保留 ID 展示
-    }
-  }
+  const hydrateTask = initialIds.some((id) => !initialMap.has(id))
+    ? hydrateBaseDataRecords(props.entity, initialIds, initialMap, keyField)
+        .then(() => {
+          setDraftSelection(initialIds, new Map(initialMap));
+        })
+        .catch(() => {
+          // 反查失败保留 ID 展示
+        })
+    : Promise.resolve();
 
   await nextTick();
 
@@ -457,7 +465,7 @@ async function initializeModal() {
     rowConfig: { isHover: true, keyField },
   });
 
-  await gridApi.query();
+  await Promise.all([hydrateTask, gridApi.query()]);
 
   await nextTick();
   keywordInputRef.value?.focus?.();

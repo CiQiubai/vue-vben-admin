@@ -8,9 +8,10 @@ import type {
 
 import { $t, i18n } from '@vben/locales';
 
-import { normalizeLanguage } from '../language';
+import { normalizeIds } from '#/api';
+import { tryNormalizeLocale } from '#/locales';
 
-export { normalizeLanguage };
+export { tryNormalizeLocale as normalizeLanguage };
 
 /** TreeSelect 需要的父级选项 */
 export interface MenuParentOption {
@@ -21,17 +22,16 @@ export interface MenuParentOption {
 
 /**
  * 菜单标题为纯文本；命中当前语言的多语言文案时优先展示该文案。
- * 后端数据不经过前端 i18n 翻译，未命中时直接返回后端给出的 title。
  */
 export function resolveMenuTitle(
   title?: string,
   multilinguals?: MenuLanguageItem[],
 ): string {
-  const language = normalizeLanguage(i18n.global.locale.value);
+  const language = tryNormalizeLocale(i18n.global.locale.value ?? '');
   if (language) {
     const hit = multilinguals?.find(
       (item) =>
-        normalizeLanguage(item.language) === language && item.name?.trim(),
+        tryNormalizeLocale(item.language) === language && item.name?.trim(),
     );
     if (hit) {
       return hit.name;
@@ -41,7 +41,6 @@ export function resolveMenuTitle(
   return title ?? '';
 }
 
-/** 表单里的类型选项，顺序与参考页的标签一致 */
 export function menuTypeOptions(): { label: string; value: MenuType }[] {
   return [
     { label: $t('page.system.menu.typeCatalog'), value: 'catalog' },
@@ -71,47 +70,17 @@ export function buildParentOptions(
  * 把多选值规整成正整数 id 字符串数组，去重并剔除无效值。
  */
 export function toIdArray(value: unknown): string[] {
-  if (!Array.isArray(value)) {
-    return [];
-  }
-
-  return [
-    ...new Set(
-      value
-        .map((item) => {
-          if (typeof item === 'string' && /^[1-9]\d*$/.test(item)) {
-            return item;
-          }
-
-          if (
-            typeof item === 'number' &&
-            Number.isSafeInteger(item) &&
-            item > 0
-          ) {
-            return String(item);
-          }
-
-          return undefined;
-        })
-        .filter((id): id is string => Boolean(id)),
-    ),
-  ];
+  return normalizeIds(value).filter((id) => /^[1-9]\d*$/.test(id));
 }
 
-/**
- * 详情转表单值：把 roles / permissions 还原成多选需要的 id 数组。
- */
 export function toMenuFormValues(detail: MenuDetail): Record<string, any> {
   return {
     ...detail,
-    permissionIds: detail.permissions?.map((item) => item.id) ?? [],
-    roleIds: detail.roles?.map((item) => item.id) ?? [],
+    permissionIds: detail.permissionIds ?? [],
+    roleIds: detail.roleIds ?? [],
   };
 }
 
-/**
- * 表单值转后端请求体：空字符串统一转 undefined，目录不提交 component（地址即目录为空）。
- */
 export function toMenuPayload(values: Record<string, any>) {
   const type = (values.type ?? 'menu') as MenuType;
   return {

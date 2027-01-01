@@ -2,9 +2,7 @@ import type { VbenFormSchema } from '#/adapter/form';
 
 import { $t } from '@vben/locales';
 
-export function createRoleFormSchema(
-  _mode: 'create' | 'edit',
-): VbenFormSchema[] {
+export function createRoleFormSchema(): VbenFormSchema[] {
   return [
     {
       component: 'Input',

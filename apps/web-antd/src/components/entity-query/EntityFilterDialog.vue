@@ -79,7 +79,6 @@ function submit() {
           <div class="h-[470px]">
             <ConditionRowsEditor
               v-model:rows="draft.rows"
-              :entity="schema.entity"
               :fields="schema.fields"
             />
           </div>
@@ -89,7 +88,6 @@ function submit() {
           <div class="h-[470px]">
             <BatchConditionEditor
               v-model:batch="draft.batch"
-              :entity="schema.entity"
               :fields="schema.fields"
             />
           </div>

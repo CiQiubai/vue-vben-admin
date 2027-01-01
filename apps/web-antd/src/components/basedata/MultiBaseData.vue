@@ -3,7 +3,7 @@ import type { MultiBaseDataProps } from './types';
 
 import type { QueryRow } from '#/api';
 
-import { computed, ref, useAttrs, watch } from 'vue';
+import { computed, ref, watch } from 'vue';
 
 import { IconifyIcon } from '@vben/icons';
 import { $t } from '@vben/locales';
@@ -21,6 +21,7 @@ import {
 import { normalizeIdList } from './basedata-helpers';
 import BaseDataSelectModal from './BaseDataSelectModal.vue';
 import { useBaseData } from './use-basedata';
+import { useBaseDataControl } from './use-basedata-attrs';
 
 defineOptions({ name: 'MultiBaseData', inheritAttrs: false });
 
@@ -52,7 +53,6 @@ const emit = defineEmits<{
   'update:value': [values: string[]];
 }>();
 
-const attrs = useAttrs();
 const inputRef = ref<HTMLInputElement>();
 const isFocused = ref(false);
 const searchText = ref('');
@@ -79,9 +79,27 @@ const {
   total,
 } = useBaseData(props);
 
+const {
+  ariaDescribedBy,
+  ariaInvalidAttr,
+  attrs,
+  inputId,
+  inputName,
+  isInteractive,
+  isInvalid,
+  optionItems,
+  sizeClass,
+  wrapperStyle,
+} = useBaseDataControl(props, {
+  compactPadding: true,
+  dropdownColumns,
+  formatRow,
+  options,
+  rowIdOf,
+});
+
 const selectedIds = computed(() => normalizeIdList(props.value));
 const selectedSet = computed(() => new Set(selectedIds.value));
-const isInteractive = computed(() => !props.disabled && !props.readonly);
 
 const selectedItems = computed(() =>
   selectedIds.value.map((id) => ({
@@ -111,41 +129,6 @@ const resolvedPlaceholder = computed(() =>
     ? ''
     : props.placeholder || $t('page.entityQuery.selectPlaceholder'),
 );
-
-const isInvalid = computed(
-  () =>
-    attrs['aria-invalid'] === 'true' ||
-    attrs['aria-invalid'] === true ||
-    attrs.status === 'error',
-);
-
-const inputId = computed(() =>
-  typeof attrs.id === 'string' ? attrs.id : undefined,
-);
-const inputName = computed(() =>
-  typeof attrs.name === 'string' ? attrs.name : undefined,
-);
-const ariaDescribedBy = computed(() =>
-  typeof attrs['aria-describedby'] === 'string'
-    ? attrs['aria-describedby']
-    : undefined,
-);
-const ariaInvalidAttr = computed(() => attrs['aria-invalid'] as any);
-const wrapperStyle = computed(() => attrs.style as any);
-
-const sizeClass = computed(() => {
-  switch (props.size) {
-    case 'large': {
-      return 'min-h-[40px] px-2.5 py-1 text-base';
-    }
-    case 'small': {
-      return 'min-h-[24px] px-1.5 py-0 text-xs';
-    }
-    default: {
-      return 'min-h-[32px] px-2 py-0.5 text-sm';
-    }
-  }
-});
 
 const showClear = computed(
   () =>
@@ -335,19 +318,7 @@ function handleKeydown(event: KeyboardEvent) {
   }
 }
 
-function secondaryFieldsOf(row: QueryRow): string {
-  const parts = dropdownColumns.value
-    .slice(1)
-    .map((column) => row[column.key])
-    .filter(
-      (item) => item !== undefined && item !== null && String(item).trim(),
-    )
-    .map((item) => String(item).trim());
-  return parts.join(' · ');
-}
-
-function isOptionDisabled(row: QueryRow): boolean {
-  const id = rowIdOf(row);
+function isOptionIdDisabled(id: string): boolean {
   return isMaxReached.value && !selectedSet.value.has(id);
 }
 
@@ -503,34 +474,34 @@ defineExpose({ blur, focus, openModal: openF7Modal });
 
             <template v-else>
               <button
-                v-for="(row, index) in options"
-                :key="rowIdOf(row)"
-                :disabled="isOptionDisabled(row)"
+                v-for="(item, index) in optionItems"
+                :key="item.id"
+                :disabled="isOptionIdDisabled(item.id)"
                 class="flex w-full items-center justify-between gap-2 rounded-sm px-2.5 py-1.5 text-left text-sm transition-colors disabled:cursor-not-allowed disabled:opacity-50"
                 :class="[
                   index === activeIndex
                     ? 'bg-accent text-accent-foreground'
                     : '',
-                  selectedSet.has(rowIdOf(row))
+                  selectedSet.has(item.id)
                     ? 'bg-primary/10 text-primary font-medium'
                     : '',
                 ]"
                 data-testid="basedata-option"
                 type="button"
-                @click="toggleOption(row)"
+                @click="toggleOption(item.row)"
                 @mouseenter="activeIndex = index"
               >
                 <div class="min-w-0 flex-1">
-                  <div class="truncate">{{ formatRow(row) }}</div>
+                  <div class="truncate">{{ item.label }}</div>
                   <div
-                    v-if="secondaryFieldsOf(row)"
+                    v-if="item.secondary"
                     class="text-muted-foreground truncate text-xs font-normal"
                   >
-                    {{ secondaryFieldsOf(row) }}
+                    {{ item.secondary }}
                   </div>
                 </div>
                 <IconifyIcon
-                  v-if="selectedSet.has(rowIdOf(row))"
+                  v-if="selectedSet.has(item.id)"
                   icon="lucide:check"
                   class="text-primary size-4 shrink-0"
                 />

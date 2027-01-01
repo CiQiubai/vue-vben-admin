@@ -23,7 +23,6 @@ import {
 } from 'ant-design-vue';
 
 import { getQueryConfigEntityApi, saveQueryConfigEntityApi } from '#/api';
-import { clearBaseDataSchemaCache } from '#/components/basedata';
 
 import {
   createListConfigFormState,
@@ -57,7 +56,7 @@ const columns = computed(() => [
     width: 260,
   },
   {
-    key: `name:${language.value}`,
+    key: 'name',
     minWidth: 200,
     title: $t('page.system.queryConfig.fieldName'),
   },
@@ -103,18 +102,11 @@ async function save() {
       entity.value.entityKey,
       toListConfigPayload(form.value),
     );
-    clearBaseDataSchemaCache(entity.value.entityKey);
     message.success($t('page.entityQuery.listConfigSaved'));
     await load();
   } finally {
     saving.value = false;
   }
-}
-
-function fieldLanguage(columnKey: unknown) {
-  return typeof columnKey === 'string' && columnKey.startsWith('name:')
-    ? columnKey.slice(5)
-    : '';
 }
 </script>
 
@@ -161,7 +153,7 @@ function fieldLanguage(columnKey: unknown) {
                   </span>
                 </div>
               </template>
-              <template v-else-if="fieldLanguage(column.key)">
+              <template v-else-if="column.key === 'name'">
                 <Input
                   v-model:value="record.names[language]"
                   :placeholder="record.label"

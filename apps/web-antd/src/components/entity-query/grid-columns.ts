@@ -23,12 +23,6 @@ export function buildFieldFormatter(field: QueryField) {
       return ({ cellValue }: any) =>
         cellValue ? String(cellValue).replace('T', ' ').slice(0, 19) : '';
     }
-    case 'enum': {
-      const labels = new Map(
-        (field.options ?? []).map((option) => [option.value, option.label]),
-      );
-      return ({ cellValue }: any) => labels.get(cellValue) ?? cellValue;
-    }
     default: {
       return undefined;
     }

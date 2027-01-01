@@ -54,7 +54,7 @@ const columns = computed(() => [
   { key: 'type', title: $t('page.system.queryConfig.fieldType'), width: 100 },
   { key: 'isKey', title: '', width: 90 },
   {
-    key: `name:${language.value}`,
+    key: 'name',
     minWidth: 200,
     title: $t('page.system.queryConfig.fieldName'),
   },
@@ -95,12 +95,6 @@ async function save() {
   } finally {
     saving.value = false;
   }
-}
-
-function fieldLanguage(columnKey: unknown) {
-  return typeof columnKey === 'string' && columnKey.startsWith('name:')
-    ? columnKey.slice(5)
-    : '';
 }
 </script>
 
@@ -154,7 +148,7 @@ function fieldLanguage(columnKey: unknown) {
                     {{ $t('page.system.queryConfig.primaryKey') }}
                   </Tag>
                 </template>
-                <template v-else-if="fieldLanguage(column.key)">
+                <template v-else-if="column.key === 'name'">
                   <Input
                     v-model:value="record.names[language]"
                     :placeholder="record.label"

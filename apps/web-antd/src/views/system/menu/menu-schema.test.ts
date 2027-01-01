@@ -26,11 +26,10 @@ function createDetail(overrides: Partial<MenuDetail> = {}): MenuDetail {
     hideInMenu: false,
     id: '1',
     keepAlive: false,
-    multilinguals: [],
     name: 'SystemUser',
     path: '/system/user',
-    permissions: [],
-    roles: [],
+    permissionIds: [],
+    roleIds: [],
     sort: 0,
     status: true,
     title: 'page.system.user.title',
@@ -123,8 +122,8 @@ describe('toMenuFormValues', () => {
   it('restores role and permission ids', () => {
     const values = toMenuFormValues(
       createDetail({
-        permissions: [{ expression: 'sys:user:list', id: '3', name: '列表' }],
-        roles: [{ id: '2', name: 'Admin' }],
+        permissionIds: ['3'],
+        roleIds: ['2'],
       }),
     );
 

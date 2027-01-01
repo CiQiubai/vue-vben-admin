@@ -2,14 +2,14 @@
 import { onMounted, ref } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 
-import { Page } from '@vben/common-ui';
 import { $t } from '@vben/locales';
 
-import { Button, Card, message } from 'ant-design-vue';
+import { message } from 'ant-design-vue';
 
 import { useVbenForm } from '#/adapter/form';
 import { createMenuApi, getMenuListApi } from '#/api';
 
+import SystemFormPage from '../shared/SystemFormPage.vue';
 import {
   buildParentOptions,
   createMenuFormSchema,
@@ -25,9 +25,7 @@ const submitting = ref(false);
 const [Form, formApi] = useVbenForm({
   commonConfig: {
     colon: true,
-    componentProps: {
-      class: 'w-full',
-    },
+    componentProps: { class: 'w-full' },
     formItemClass: 'col-span-1',
   },
   handleSubmit: async (values) => {
@@ -51,7 +49,6 @@ async function loadOptions() {
     },
   ]);
 
-  // 「新增下级」入口通过 query 传入父级 id，父级选项就绪后再回填。
   const parentId = route.query.parentId;
   if (typeof parentId === 'string' && /^[1-9]\d*$/.test(parentId)) {
     await formApi.setValues({ parentId });
@@ -73,22 +70,12 @@ onMounted(loadOptions);
 </script>
 
 <template>
-  <Page :title="$t('page.system.menu.createTitle')">
-    <Card>
-      <Form>
-        <template #default>
-          <div
-            class="col-span-full flex w-full items-center justify-end gap-3 self-center pb-4"
-          >
-            <Button @click="router.push('/system/menu')">
-              {{ $t('page.system.back') }}
-            </Button>
-            <Button type="primary" :loading="submitting" @click="handleSave">
-              {{ $t('page.system.save') }}
-            </Button>
-          </div>
-        </template>
-      </Form>
-    </Card>
-  </Page>
+  <SystemFormPage
+    back-to="/system/menu"
+    :submitting="submitting"
+    :title="$t('page.system.menu.createTitle')"
+    @save="handleSave"
+  >
+    <Form />
+  </SystemFormPage>
 </template>

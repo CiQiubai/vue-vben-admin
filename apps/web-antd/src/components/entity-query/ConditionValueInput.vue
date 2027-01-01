@@ -39,13 +39,9 @@ const isMultiSelect = computed(
   () => props.operator === 'in' || props.operator === 'notIn',
 );
 
-const isReference = computed(
-  () => props.field?.type === 'reference' && Boolean(props.field?.reference),
-);
+const isReference = computed(() => Boolean(props.field?.reference));
 
-const selectOptions = computed<QueryFieldOption[]>(
-  () => props.options ?? props.field?.options ?? [],
-);
+const selectOptions = computed<QueryFieldOption[]>(() => props.options ?? []);
 
 const rangeValues = computed<any[]>(() =>
   Array.isArray(props.modelValue) ? props.modelValue : [],
@@ -135,15 +131,6 @@ function updateRange(index: number, next: any) {
       v-model:value="value"
       :options="booleanOptions"
       class="w-full"
-    />
-
-    <Select
-      v-else-if="field?.type === 'enum'"
-      v-model:value="value"
-      :options="selectOptions"
-      class="w-full"
-      option-filter-prop="label"
-      show-search
     />
 
     <DatePicker

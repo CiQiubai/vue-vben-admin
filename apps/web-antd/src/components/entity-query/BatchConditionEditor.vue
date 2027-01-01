@@ -16,35 +16,37 @@ import { MAX_BATCH_FIELDS } from './filter-expression';
 defineOptions({ name: 'EntityQueryBatchCondition' });
 
 const props = defineProps<{
-  entity: string;
   fields: QueryField[];
 }>();
 
 const batch = defineModel<BatchDraft>('batch', { required: true });
 
 const selectedRows = ref<number[]>([]);
+const selectedRowSet = computed(() => new Set(selectedRows.value));
+
+const fieldMap = computed(
+  () => new Map(props.fields.map((field) => [field.key, field] as const)),
+);
 
 const filterableFields = computed(() =>
   props.fields.filter((field) => field.filterable),
 );
 
+const usedFieldSet = computed(() => new Set(batch.value.fields));
+
 const visibleFields = computed(() =>
   batch.value.fields
-    .map((key) => props.fields.find((field) => field.key === key))
+    .map((key) => fieldMap.value.get(key))
     .filter((field): field is QueryField => field !== undefined),
 );
 
 function fieldOptions(index: number) {
   const current = batch.value.fields[index];
   return filterableFields.value.map((field) => ({
-    disabled: field.key !== current && batch.value.fields.includes(field.key),
+    disabled: field.key !== current && usedFieldSet.value.has(field.key),
     label: field.label,
     value: field.key,
   }));
-}
-
-function optionsOf(field?: QueryField) {
-  return field?.options ?? [];
 }
 
 watch(
@@ -206,7 +208,7 @@ function clearRows() {
         class="flex items-center gap-2 border-b px-2 py-1.5"
       >
         <Checkbox
-          :checked="selectedRows.includes(index)"
+          :checked="selectedRowSet.has(index)"
           @change="(event) => onRowCheckChange(index, event)"
         />
         <div
@@ -218,7 +220,6 @@ function clearRows() {
             :field="field"
             :model-value="row[column]"
             operator="equals"
-            :options="optionsOf(field)"
             @update:model-value="(value) => (row[column] = value)"
           />
         </div>

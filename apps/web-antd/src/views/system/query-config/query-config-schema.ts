@@ -4,23 +4,10 @@ import type {
   UpdateQueryEntityConfig,
 } from '#/api';
 
-import { i18n } from '@vben/locales';
+import { getCurrentLocale, SUPPORTED_LOCALES } from '#/locales';
 
-import { normalizeLanguage } from '../language';
-
-/**
- * 支持的语言，需与后端 SupportedLanguages 保持一致。
- */
-export const QUERY_LANGUAGES = [
-  { label: '简体中文', value: 'zh-CN' },
-  { label: 'English', value: 'en-US' },
-] as const;
-
-/** 当前界面语言对应的受支持语言，未命中时回退到第一个受支持语言。 */
 export function currentQueryLanguage(): string {
-  return (
-    normalizeLanguage(i18n.global.locale.value) ?? QUERY_LANGUAGES[0].value
-  );
+  return getCurrentLocale();
 }
 
 export type LanguageValues = Record<string, string>;
@@ -93,9 +80,9 @@ export function createListConfigFormState(
 
 /** 语言值转请求体：只提交受支持语言，空白名称丢弃 */
 export function toLanguagePayload(names: LanguageValues): QueryLanguageName[] {
-  return QUERY_LANGUAGES.map(({ value }) => ({
-    language: value,
-    name: (names[value] ?? '').trim(),
+  return SUPPORTED_LOCALES.map((language) => ({
+    language,
+    name: (names[language] ?? '').trim(),
   })).filter((item) => item.name.length > 0);
 }
 

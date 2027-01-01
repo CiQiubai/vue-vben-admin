@@ -4,7 +4,7 @@ import { createPermissionFormSchema } from './permission-schema';
 
 describe('createPermissionFormSchema', () => {
   it('edits name and description directly in the current language', () => {
-    const schema = createPermissionFormSchema('create');
+    const schema = createPermissionFormSchema();
     const fieldNames = schema.map((item) => item.fieldName);
 
     expect(fieldNames).toEqual(['name', 'expression', 'description']);

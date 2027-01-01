@@ -1,6 +1,5 @@
-import { i18n } from '@vben/locales';
-
 import { requestClient } from '#/api/request';
+import { getCurrentLocale, SUPPORTED_LOCALES } from '#/locales';
 
 export type LocaleStringValue =
   | null
@@ -13,14 +12,12 @@ export interface EntityData {
   id: string;
 }
 
-const DEFAULT_LANGUAGE = 'zh-CN';
-
 export function currentLanguage(): string {
-  return i18n.global.locale.value || DEFAULT_LANGUAGE;
+  return getCurrentLocale();
 }
 
 export function toLocaleString(value: string): Record<string, string> {
-  return { [currentLanguage()]: value };
+  return { [getCurrentLocale()]: value };
 }
 
 export function resolveLocaleText(
@@ -35,70 +32,95 @@ export function resolveLocaleText(
     return fallback;
   }
 
+  const active = getCurrentLocale();
+  if (value[active]) {
+    return value[active];
+  }
+
+  for (const locale of SUPPORTED_LOCALES) {
+    if (value[locale]) {
+      return value[locale];
+    }
+  }
+
   return (
-    value[currentLanguage()] ??
-    value['zh-CN'] ??
-    value['en-US'] ??
     Object.values(value).find((item) => typeof item === 'string' && item) ??
     fallback
   );
 }
 
-export function localeToMultilinguals(
-  value: LocaleStringValue,
-): Array<{ language: string; name: string }> {
-  if (!value || typeof value !== 'object') {
-    return [];
+/**
+ * 统一归一化单个实体 ID（支持字符串、数值或基础资料 `{ id }` 对象）。
+ */
+export function normalizeId(value: unknown): string | undefined {
+  if (value === undefined || value === null) {
+    return undefined;
   }
 
-  const result: Array<{ language: string; name: string }> = [];
-  if (value['zh-CN']) {
-    result.push({ language: 'zh-CN', name: value['zh-CN'] });
-  }
-  if (value['en-US']) {
-    result.push({ language: 'en-US', name: value['en-US'] });
-  }
-  return result;
-}
-
-export function toIdString(value: unknown): string | undefined {
-  if (typeof value === 'object' && value !== null && 'id' in value) {
-    return toIdString((value as { id?: unknown }).id);
+  if (typeof value === 'object' && 'id' in value) {
+    return normalizeId((value as { id?: unknown }).id);
   }
 
-  if (typeof value === 'string' && /^[1-9]\d*$/.test(value)) {
-    return value;
+  if (typeof value === 'number') {
+    return Number.isFinite(value) && value > 0 ? String(value) : undefined;
   }
 
-  if (typeof value === 'number' && Number.isSafeInteger(value) && value > 0) {
-    return String(value);
+  if (typeof value === 'string') {
+    const trimmed = value.trim();
+    return trimmed.length > 0 ? trimmed : undefined;
   }
 
   return undefined;
 }
 
-export function entryIds(
-  data: EntityData,
-  entryKey: string,
-  fieldKey: string,
-): string[] {
-  const rows = Array.isArray(data[entryKey]) ? data[entryKey] : [];
-  return rows
-    .map((row: any) => toIdString(row?.[fieldKey]))
-    .filter((id: string | undefined): id is string => Boolean(id));
+/**
+ * 统一归一化并去重 ID 列表。
+ */
+export function normalizeIds(value: unknown): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const seen = new Set<string>();
+  const result: string[] = [];
+  for (const item of value) {
+    const id = normalizeId(item);
+    if (id && !seen.has(id)) {
+      seen.add(id);
+      result.push(id);
+    }
+  }
+  return result;
 }
 
-export function toEntryRows(
-  ids: string[],
-  fieldKey: string,
-): Array<Record<string, string>> {
-  return [
-    ...new Set(
-      ids
-        .map((id) => toIdString(id))
-        .filter((id: string | undefined): id is string => Boolean(id)),
-    ),
-  ].map((id) => ({ [fieldKey]: id }));
+/**
+ * 从多选基础资料对象数组中提取展示标签（支持本地化对象与回退字段）。
+ */
+export function basedataLabels(
+  value: unknown,
+  labelField: string,
+  fallbackField?: string,
+): string[] {
+  if (!Array.isArray(value)) {
+    return [];
+  }
+
+  const labels: string[] = [];
+  for (const item of value) {
+    if (!item || typeof item !== 'object') {
+      continue;
+    }
+
+    const record = item as Record<string, any>;
+    const fallback = fallbackField
+      ? resolveLocaleText(record[fallbackField])
+      : '';
+    const label = resolveLocaleText(record[labelField], fallback);
+    if (label) {
+      labels.push(label);
+    }
+  }
+  return labels;
 }
 
 export async function getEntityApi(key: string, id: number | string) {

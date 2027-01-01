@@ -1,10 +1,6 @@
 {
   "auth": {
     "login": "登录",
-    "register": "注册",
-    "codeLogin": "验证码登录",
-    "qrcodeLogin": "二维码登录",
-    "forgetPassword": "忘记密码",
     "profile": "个人中心"
   },
   "home": {
@@ -12,7 +8,6 @@
   },
   "system": {
     "title": "系统管理",
-    "add": "新增",
     "back": "返回",
     "save": "保存",
     "keyword": "关键字",
@@ -46,8 +41,7 @@
       "deleteSuccess": "删除用户成功",
       "deleteConfirm": "确定要删除用户「{0}」吗？",
       "passwordKeepTip": "留空则保持原密码不变",
-      "userNameReadonly": "用户名不可修改",
-      "phone": "手机号"
+      "userNameReadonly": "用户名不可修改"
     },
     "role": {
       "title": "角色管理",
@@ -55,13 +49,14 @@
       "createTitle": "新增角色",
       "name": "角色名",
       "namePlaceholder": "请输入角色名",
-      "permissionCount": "权限数",
       "permissions": "权限",
       "permissionsPlaceholder": "请选择权限",
       "createSuccess": "新增角色成功",
       "viewTitle": "查看角色",
       "editTitle": "编辑角色",
-      "updateSuccess": "更新角色成功"
+      "updateSuccess": "更新角色成功",
+      "deleteSuccess": "删除角色成功",
+      "deleteConfirm": "确定要删除角色「{0}」吗？"
     },
     "permission": {
       "title": "权限管理",
@@ -70,13 +65,15 @@
       "name": "名称",
       "namePlaceholder": "请输入名称",
       "expression": "表达式",
-      "expressionPlaceholder": "请输入权限表达式，如 sys:user:add",
+      "expressionPlaceholder": "请输入权限表达式，如 entity:user:add",
       "description": "描述",
       "descriptionPlaceholder": "请输入描述",
       "createSuccess": "新增权限成功",
       "viewTitle": "查看权限",
       "editTitle": "编辑权限",
-      "updateSuccess": "更新权限成功"
+      "updateSuccess": "更新权限成功",
+      "deleteSuccess": "删除权限成功",
+      "deleteConfirm": "确定要删除权限「{0}」吗？"
     },
     "menu": {
       "title": "菜单管理",
@@ -100,14 +97,6 @@
       "redirectPlaceholder": "可选，如 /system/user",
       "menuTitle": "标题",
       "menuTitlePlaceholder": "请输入菜单标题，如 用户管理",
-      "multilingualTitle": "多语言标题",
-      "multilingualHelp": "按语言填写菜单标题，命中当前语言时优先显示该文案；留空则显示上方标题",
-      "addLanguage": "添加语言",
-      "noLanguage": "暂无多语言标题",
-      "language": "语言",
-      "languagePlaceholder": "请选择语言",
-      "languageName": "文案",
-      "languageNamePlaceholder": "请输入该语言下的菜单标题",
       "parent": "父级菜单",
       "parentPlaceholder": "留空表示顶级菜单",
       "icon": "图标",
@@ -134,7 +123,6 @@
       "fieldName": "字段名称",
       "entityKey": "实体键",
       "fieldCount": "字段数",
-      "fieldCountValue": "共 {0} 个字段",
       "showInQuery": "显示在查询",
       "defaultColumn": "列表默认显示",
       "configure": "配置",
@@ -149,11 +137,7 @@
   "profile": {
     "title": "个人中心",
     "tabBasic": "基本设置",
-    "tabSecurity": "安全设置",
     "tabPassword": "修改密码",
-    "tabNotice": "新消息提醒",
-    "basic": "基本资料",
-    "basicTip": "修改昵称和邮箱，用户名不可修改",
     "userName": "用户名",
     "nickName": "昵称",
     "nickNamePlaceholder": "请输入昵称",
@@ -163,8 +147,6 @@
     "emailInvalid": "请输入有效的邮箱",
     "saveProfile": "更新基本信息",
     "updateProfileSuccess": "资料已更新",
-    "password": "修改密码",
-    "passwordTip": "修改后请使用新密码登录",
     "oldPassword": "原密码",
     "oldPasswordPlaceholder": "请输入原密码",
     "newPassword": "新密码",
@@ -174,39 +156,7 @@
     "passwordLengthTip": "密码至少 6 位",
     "passwordMismatch": "两次输入的密码不一致",
     "savePassword": "更新密码",
-    "updatePasswordSuccess": "密码已修改",
-    "security": {
-      "accountPassword": {
-        "label": "账户密码",
-        "description": "当前密码强度：强"
-      },
-      "phone": {
-        "label": "密保手机",
-        "description": "未绑定手机"
-      },
-      "question": {
-        "label": "密保问题",
-        "description": "未设置密保问题，密保问题可有效保护账户安全"
-      },
-      "mfa": {
-        "label": "MFA 设备",
-        "description": "未绑定 MFA 设备，绑定后，可以进行二次确认"
-      }
-    },
-    "notice": {
-      "accountPassword": {
-        "label": "账户密码",
-        "description": "其他用户的消息将以站内信的形式通知"
-      },
-      "systemMessage": {
-        "label": "系统消息",
-        "description": "系统消息将以站内信的形式通知"
-      },
-      "todoTask": {
-        "label": "待办任务",
-        "description": "待办任务将以站内信的形式通知"
-      }
-    }
+    "updatePasswordSuccess": "密码已修改"
   },
   "entityQuery": {
     "addCondition": "添加条件",
@@ -217,12 +167,7 @@
     "alignDefault": "默认",
     "alignLeft": "左对齐",
     "alignRight": "右对齐",
-    "and": "并且",
-    "batchColumn": "按列组合",
-    "batchColumnHint": "每行是一组条件，行内按连接符组合，行与行之间为“或者”。",
     "batchEmpty": "点击“增行”添加一组值",
-    "batchRow": "按行组合",
-    "batchRowHint": "每个字段列内多值“或者”，字段之间按连接符组合。",
     "cancel": "取消",
     "conditionSetting": "条件设置",
     "copyRow": "复制",
@@ -233,14 +178,11 @@
     "listConfig": "列表配置",
     "listConfigHint": "配置字段名称、是否显示在查询与列表默认显示；引用字段展开其文本子列",
     "listConfigSaved": "列表配置已保存",
-    "referenceField": "引用字段",
     "fixedColumn": "冻结列",
     "freeze": "冻结",
     "hide": "隐藏",
     "inputPlaceholder": "请输入",
     "insertRow": "插入",
-    "leftParen": "左括号",
-    "logic": "逻辑",
     "moveDown": "下移",
     "moveTo": "指定行",
     "moveUp": "上移",
@@ -266,11 +208,9 @@
       "between": "介于",
       "notBetween": "不介于"
     },
-    "or": "或者",
     "query": "查询",
     "removeRow": "删行",
     "reset": "清空",
-    "rightParen": "右括号",
     "selectPlaceholder": "请选择",
     "show": "显示",
     "showColumn": "显示列",
@@ -291,7 +231,6 @@
       "date": "日期",
       "time": "时间",
       "dateTime": "日期时间",
-      "enum": "枚举",
       "reference": "引用",
       "list": "列表"
     },

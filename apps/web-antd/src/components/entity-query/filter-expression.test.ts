@@ -31,7 +31,7 @@ function field(overrides: Partial<QueryField>): QueryField {
 const fields = [
   field({ key: 'code' }),
   field({ key: 'name' }),
-  field({ key: 'status', type: 'enum' }),
+  field({ key: 'status', type: 'boolean' }),
 ];
 
 function row(overrides: Parameters<typeof createConditionRow>[0]) {

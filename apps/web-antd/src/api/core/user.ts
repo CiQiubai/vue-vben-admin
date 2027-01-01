@@ -3,14 +3,13 @@ import type { UserInfo } from '@vben/types';
 import { requestClient } from '#/api/request';
 
 import {
+  basedataLabels,
   deleteEntityApi,
-  entryIds,
   getEntityApi,
+  normalizeIds,
   saveEntityApi,
-  toEntryRows,
   updateEntityApi,
 } from './entity';
-import { queryEntityApi } from './entity-query';
 
 export interface UserCreateParams {
   email: string;
@@ -55,43 +54,24 @@ export interface ChangePasswordParams {
   oldPassword: string;
 }
 
-async function loadRoleNames(roleIds: string[]) {
-  if (roleIds.length === 0) {
-    return [];
-  }
-
-  const result = await queryEntityApi('role', {
-    columns: ['id', 'name'],
-    pageSize: 200,
-  });
-  const names = new Map(
-    result.items.map(
-      (row) => [String(row.id), String(row.name ?? '')] as const,
-    ),
-  );
-  return roleIds.map((id) => names.get(id)).filter(Boolean) as string[];
-}
-
 export async function createUserApi(data: UserCreateParams) {
   return saveEntityApi('user', {
     email: data.email,
     nickName: data.nickName ?? null,
     password: data.password,
-    roles: toEntryRows(data.roleIds, 'roleId'),
+    roles: normalizeIds(data.roleIds),
     userName: data.userName,
   });
 }
 
 export async function getUserDetailApi(id: number | string) {
   const data = await getEntityApi('user', id);
-  const roleIds = entryIds(data, 'roles', 'roleId');
-  const roleNames = await loadRoleNames(roleIds);
   return {
     email: data.email,
     id: data.id,
     nickName: data.nickName,
-    roleIds,
-    roleNames,
+    roleIds: normalizeIds(data.roles),
+    roleNames: basedataLabels(data.roles, 'name'),
     userName: String(data.userName ?? ''),
   } satisfies UserDetail;
 }
@@ -113,13 +93,10 @@ export async function changePasswordApi(data: ChangePasswordParams) {
 }
 
 export async function updateUserApi(data: UserUpdateParams) {
-  const existing = await getEntityApi('user', data.id);
   const payload: Record<string, any> = {
     email: data.email,
     nickName: data.nickName ?? null,
-    phoneNumber: existing.phoneNumber ?? null,
-    roles: toEntryRows(data.roleIds, 'roleId'),
-    userName: existing.userName,
+    roles: normalizeIds(data.roleIds),
   };
   if (data.password) {
     payload.password = data.password;

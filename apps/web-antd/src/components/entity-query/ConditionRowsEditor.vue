@@ -16,13 +16,33 @@ import { createConditionRow } from './filter-expression';
 defineOptions({ name: 'EntityQueryConditionRows' });
 
 const props = defineProps<{
-  entity: string;
   fields: QueryField[];
 }>();
 
 const rows = defineModel<ConditionRow[]>('rows', { required: true });
 
 const activeId = ref<string>();
+
+const fieldMap = computed(
+  () => new Map(props.fields.map((field) => [field.key, field] as const)),
+);
+
+const operatorOptionsByField = computed(() => {
+  const map = new Map<
+    string,
+    Array<{ label: string; value: QueryOperatorName }>
+  >();
+  for (const field of props.fields) {
+    map.set(
+      field.key,
+      (field.operators ?? []).map((operator) => ({
+        label: $t(`page.entityQuery.operator.${operator}`),
+        value: operator,
+      })),
+    );
+  }
+  return map;
+});
 
 const hasActiveRow = computed(() =>
   rows.value.some((row) => row.id === activeId.value),
@@ -35,14 +55,11 @@ const fieldOptions = computed(() =>
 );
 
 function fieldOf(row: ConditionRow) {
-  return props.fields.find((field) => field.key === row.field);
+  return row.field ? fieldMap.value.get(row.field) : undefined;
 }
 
 function operatorOptions(row: ConditionRow) {
-  return (fieldOf(row)?.operators ?? []).map((operator) => ({
-    label: $t(`page.entityQuery.operator.${operator}`),
-    value: operator,
-  }));
+  return row.field ? (operatorOptionsByField.value.get(row.field) ?? []) : [];
 }
 
 function activeIndex() {
@@ -99,13 +116,7 @@ function onFieldChange(row: ConditionRow, fieldKey: string) {
 
   const field = fieldOf(row);
   row.operator = field?.operators?.[0];
-
-  if (!field) {
-    row.options = [];
-    return;
-  }
-
-  row.options = field.options ?? [];
+  row.options = [];
 }
 
 function onOperatorChange(row: ConditionRow, operator?: QueryOperatorName) {

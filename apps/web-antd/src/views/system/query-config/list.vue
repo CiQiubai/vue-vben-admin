@@ -15,7 +15,7 @@ defineOptions({ name: 'SystemQueryConfig' });
 
 const router = useRouter();
 
-const [Grid, gridApi] = useVbenVxeGrid<QueryEntityConfigItem>({
+const [Grid] = useVbenVxeGrid<QueryEntityConfigItem>({
   gridOptions: {
     columns: [
       {
@@ -88,7 +88,6 @@ async function toggleShowInQuery(row: QueryEntityConfigItem, checked: boolean) {
   try {
     await saveQueryConfigEntityApi(row.entityKey, { showInQuery: checked });
     message.success($t('page.system.queryConfig.saveSuccess'));
-    await gridApi.query();
   } catch {
     row.showInQuery = !checked;
   }

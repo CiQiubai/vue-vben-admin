@@ -123,7 +123,7 @@ function handleDelete(row: MenuListItem) {
     <Grid :table-title="$t('page.system.menu.list')">
       <template #toolbar-tools>
         <Button
-          v-access:code="'sys:menu:add'"
+          v-access:code="'entity:menu:add'"
           type="primary"
           @click="router.push('/system/menu/create')"
         >
@@ -164,7 +164,7 @@ function handleDelete(row: MenuListItem) {
       <template #action="{ row }">
         <div class="flex justify-end">
           <Button
-            v-access:code="'sys:menu:add'"
+            v-access:code="'entity:menu:add'"
             size="small"
             type="link"
             @click="router.push(`/system/menu/create?parentId=${row.id}`)"
@@ -172,7 +172,7 @@ function handleDelete(row: MenuListItem) {
             {{ $t('page.system.menu.addChild') }}
           </Button>
           <Button
-            v-access:code="'sys:menu:edit'"
+            v-access:code="'entity:menu:edit'"
             size="small"
             type="link"
             @click="router.push(`/system/menu/edit/${row.id}`)"
@@ -180,7 +180,7 @@ function handleDelete(row: MenuListItem) {
             {{ $t('page.system.edit') }}
           </Button>
           <Button
-            v-access:code="'sys:menu:delete'"
+            v-access:code="'entity:menu:delete'"
             danger
             size="small"
             type="link"

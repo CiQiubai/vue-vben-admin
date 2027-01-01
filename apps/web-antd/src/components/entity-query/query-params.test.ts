@@ -60,6 +60,23 @@ describe('buildQuickFilters', () => {
       { field: 'roleIds', operator: 'in', value: [1, 2] },
     ]);
   });
+
+  it('maps multi-basedata list with reference metadata to in', () => {
+    const filters = buildQuickFilters(
+      [
+        field({
+          key: 'roles',
+          reference: { entity: 'role', labelField: 'name', valueField: 'id' },
+          type: 'list',
+        }),
+      ],
+      { roles: ['1', '2'] },
+    );
+
+    expect(filters).toEqual([
+      { field: 'roles', operator: 'in', value: ['1', '2'] },
+    ]);
+  });
 });
 
 describe('normalizeSort', () => {
