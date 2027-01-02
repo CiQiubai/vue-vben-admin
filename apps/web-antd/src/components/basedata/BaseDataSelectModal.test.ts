@@ -1,4 +1,4 @@
-import type { QueryRow, QuerySchema } from '#/api';
+import type { BasedataSchema, QueryRow } from '#/api';
 
 import { createApp, defineComponent, h, nextTick } from 'vue';
 
@@ -7,7 +7,16 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearBaseDataSchemaCache } from './basedata-helpers';
 import BaseDataSelectModal from './BaseDataSelectModal.vue';
 
-const { getQuerySchemaApi, queryEntityApi, capturedGrid } = vi.hoisted(() => ({
+const {
+  getBasedataSchemaApi,
+  queryBasedataApi,
+  resolveBasedataApi,
+  capturedGrid,
+  capturedFilterDialog,
+} = vi.hoisted(() => ({
+  capturedFilterDialog: {
+    apply: undefined as ((state: any) => void) | undefined,
+  },
   capturedGrid: {
     events: {} as Record<string, any>,
     options: {} as Record<string, any>,
@@ -19,8 +28,9 @@ const { getQuerySchemaApi, queryEntityApi, capturedGrid } = vi.hoisted(() => ({
     clearRadioRow: vi.fn(),
     clearSort: vi.fn(),
   },
-  getQuerySchemaApi: vi.fn(),
-  queryEntityApi: vi.fn(),
+  getBasedataSchemaApi: vi.fn(),
+  queryBasedataApi: vi.fn(),
+  resolveBasedataApi: vi.fn(),
 }));
 
 vi.mock('@vben/icons', () => ({
@@ -30,12 +40,26 @@ vi.mock('@vben/icons', () => ({
   }),
 }));
 
+vi.mock('#/components/entity-query/EntityFilterDialog.vue', () => ({
+  __esModule: true,
+  default: defineComponent({
+    name: 'MockEntityFilterDialog',
+    props: ['applied', 'open', 'schema'],
+    emits: ['apply', 'close'],
+    setup(_props, { emit }) {
+      capturedFilterDialog.apply = (state: any) => emit('apply', state);
+      return () => h('div', { 'data-testid': 'mock-filter-dialog' });
+    },
+  }),
+}));
+
 vi.mock('#/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('#/api')>();
   return {
     ...actual,
-    getQuerySchemaApi,
-    queryEntityApi,
+    getBasedataSchemaApi,
+    queryBasedataApi,
+    resolveBasedataApi,
   };
 });
 
@@ -77,7 +101,8 @@ vi.mock('#/adapter/vxe-table', () => ({
   },
 }));
 
-const roleSchema: QuerySchema = {
+const roleSchema: BasedataSchema = {
+  codeField: 'name',
   defaultColumns: ['name'],
   defaultSort: [{ desc: false, field: 'id' }],
   entity: 'role',
@@ -104,9 +129,21 @@ const roleSchema: QuerySchema = {
       type: 'text',
       visible: true,
     },
+    {
+      filterable: false,
+      isKey: false,
+      key: 'permissionCount',
+      label: '权限数',
+      operators: [],
+      quickFilter: false,
+      sortable: false,
+      type: 'number',
+      visible: true,
+    },
   ],
   keyField: 'id',
   keyword: { enabled: true },
+  nameField: 'name',
   pageSize: { default: 2, max: 200 },
   title: '角色',
 };
@@ -122,15 +159,17 @@ async function flush() {
 
 beforeEach(() => {
   clearBaseDataSchemaCache();
-  getQuerySchemaApi.mockReset();
-  queryEntityApi.mockReset();
+  getBasedataSchemaApi.mockReset();
+  queryBasedataApi.mockReset();
+  resolveBasedataApi.mockReset();
+  capturedFilterDialog.apply = undefined;
   capturedGrid.setCheckboxRow.mockReset();
   capturedGrid.clearCheckboxRow.mockReset();
   capturedGrid.setRadioRow.mockReset();
   capturedGrid.clearRadioRow.mockReset();
   capturedGrid.page = 1;
   capturedGrid.rows = [];
-  getQuerySchemaApi.mockResolvedValue(roleSchema);
+  getBasedataSchemaApi.mockResolvedValue(roleSchema);
 });
 
 afterEach(() => {
@@ -140,9 +179,9 @@ afterEach(() => {
 });
 
 describe('baseDataSelectModal', () => {
-  it('supports single-select double-click confirm and enforces base filters', async () => {
+  it('projects only visible columns (+ key/label/code), supports double-click confirm, and re-queries when columns change', async () => {
     const row = { id: '10', name: '财务审核' };
-    queryEntityApi.mockResolvedValue({ items: [row], total: 1 });
+    queryBasedataApi.mockResolvedValue({ items: [row], total: 1 });
 
     const onConfirm = vi.fn();
     const container = document.createElement('div');
@@ -165,7 +204,38 @@ describe('baseDataSelectModal', () => {
     };
 
     await vi.waitFor(() => {
-      expect(queryEntityApi).toHaveBeenCalledWith('role', {
+      expect(queryBasedataApi).toHaveBeenCalledWith('role', {
+        columns: ['name', 'id'],
+        filters: [{ field: 'name', operator: 'contains', value: '财务' }],
+        page: 1,
+        pageSize: 2,
+      });
+    });
+
+    // Open filter dialog and enable permissionCount column -> next query includes permissionCount
+    const filterBtn = document.body.querySelector<HTMLButtonElement>(
+      '[data-testid="basedata-modal-filter"]',
+    );
+    expect(filterBtn).not.toBeNull();
+    filterBtn?.click();
+
+    await vi.waitFor(() => {
+      expect(capturedFilterDialog.apply).toBeDefined();
+    });
+
+    capturedFilterDialog.apply?.({
+      batch: { fields: [], rows: [] },
+      columns: [
+        { align: null, fixed: null, key: 'name', visible: true },
+        { align: null, fixed: null, key: 'permissionCount', visible: true },
+      ],
+      rows: [],
+      sorts: [],
+    });
+
+    await vi.waitFor(() => {
+      expect(queryBasedataApi).toHaveBeenLastCalledWith('role', {
+        columns: ['name', 'permissionCount', 'id'],
         filters: [{ field: 'name', operator: 'contains', value: '财务' }],
         page: 1,
         pageSize: 2,
@@ -183,7 +253,7 @@ describe('baseDataSelectModal', () => {
     ];
     const page2 = [{ id: '3', name: '访客' }];
 
-    queryEntityApi.mockImplementation(async (_entity, params) => {
+    queryBasedataApi.mockImplementation(async (_entity, params) => {
       if (params.page === 2) {
         return { items: page2, total: 3 };
       }
@@ -213,7 +283,7 @@ describe('baseDataSelectModal', () => {
     };
 
     await vi.waitFor(() => {
-      expect(queryEntityApi).toHaveBeenCalledTimes(1);
+      expect(queryBasedataApi).toHaveBeenCalledTimes(1);
     });
     await flush();
 

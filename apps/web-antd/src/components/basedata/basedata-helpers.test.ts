@@ -1,4 +1,4 @@
-import type { QuerySchema } from '#/api';
+import type { BasedataSchema } from '#/api';
 
 import { i18n } from '@vben/locales';
 
@@ -15,6 +15,9 @@ import {
   normalizeSingleId,
   resolveBaseDataFields,
   resolveDropdownColumns,
+  resolveDropdownQueryFields,
+  resolveHydrateFields,
+  resolveModalQueryColumns,
 } from './basedata-helpers';
 
 const { get, post } = vi.hoisted(() => ({
@@ -26,8 +29,9 @@ vi.mock('#/api/request', () => ({
   requestClient: { get, post },
 }));
 
-function createSchema(overrides: Partial<QuerySchema> = {}): QuerySchema {
+function createSchema(overrides: Partial<BasedataSchema> = {}): BasedataSchema {
   return {
+    codeField: 'expression',
     defaultColumns: ['expression', 'name'],
     defaultSort: [{ desc: false, field: 'id' }],
     entity: 'permission',
@@ -68,6 +72,7 @@ function createSchema(overrides: Partial<QuerySchema> = {}): QuerySchema {
     ],
     keyField: 'id',
     keyword: { enabled: true },
+    nameField: 'name',
     pageSize: { default: 20, max: 200 },
     title: '权限',
     ...overrides,
@@ -101,6 +106,7 @@ describe('basedata-helpers', () => {
       expect(first).toBe(zhSchema);
       expect(second).toBe(zhSchema);
       expect(get).toHaveBeenCalledTimes(1);
+      expect(get).toHaveBeenCalledWith('/basedata/permission/schema');
 
       // Switching locale uses an isolated cache entry.
       i18n.global.locale.value = 'en-US';
@@ -148,14 +154,41 @@ describe('basedata-helpers', () => {
   });
 
   describe('resolveBaseDataFields & formatBaseDataLabel', () => {
-    it('infers labelField and codeField from schema and supports overrides', () => {
-      const schema = createSchema();
+    it('prefers schema nameField and codeField metadata and supports overrides', () => {
+      const schema = createSchema({
+        codeField: 'customCode',
+        fields: [
+          {
+            filterable: true,
+            isKey: false,
+            key: 'customCode',
+            label: '编码',
+            operators: ['equals'],
+            quickFilter: false,
+            sortable: true,
+            type: 'text',
+            visible: true,
+          },
+          {
+            filterable: true,
+            isKey: false,
+            key: 'customTitle',
+            label: '标题',
+            operators: ['equals'],
+            quickFilter: false,
+            sortable: true,
+            type: 'text',
+            visible: true,
+          },
+        ],
+        nameField: 'customTitle',
+      });
 
       expect(
         resolveBaseDataFields(schema, { displayFormat: 'code-name' }),
       ).toEqual({
-        codeField: 'expression',
-        labelField: 'name',
+        codeField: 'customCode',
+        labelField: 'customTitle',
         valueField: 'id',
       });
 
@@ -214,31 +247,109 @@ describe('basedata-helpers', () => {
       expect(formatBaseDataLabel({ id: '99' }, ctx, 'code-name')).toBe('99');
     });
 
-    it('resolves dropdown columns with explicit override or schema fallback', () => {
-      const schema = createSchema();
-      const ctx = resolveBaseDataFields(schema, { displayFormat: 'code-name' });
+    it('resolves dropdown columns without pulling computed or list fields', () => {
+      const permSchema = createSchema();
+      const permCtx = resolveBaseDataFields(permSchema, {
+        displayFormat: 'code-name',
+      });
 
-      expect(resolveDropdownColumns(schema, ctx)).toEqual([
+      expect(resolveDropdownColumns(permSchema, permCtx)).toEqual([
         { key: 'name', label: '权限名称' },
         { key: 'expression', label: '权限表达式' },
       ]);
 
-      expect(resolveDropdownColumns(schema, ctx, ['expression'])).toEqual([
-        { key: 'expression', label: '权限表达式' },
+      expect(
+        resolveDropdownColumns(permSchema, permCtx, ['expression']),
+      ).toEqual([{ key: 'expression', label: '权限表达式' }]);
+
+      // Role has codeField === nameField === 'name', plus computed permissionCount in defaultColumns.
+      const roleSchema = createSchema({
+        codeField: 'name',
+        defaultColumns: ['name', 'permissionCount'],
+        entity: 'role',
+        fields: [
+          {
+            filterable: true,
+            isKey: false,
+            key: 'name',
+            label: '角色名称',
+            operators: ['equals', 'contains'],
+            quickFilter: false,
+            sortable: true,
+            type: 'text',
+            visible: true,
+          },
+          {
+            filterable: false,
+            isKey: false,
+            key: 'permissionCount',
+            label: '权限数',
+            operators: [],
+            quickFilter: false,
+            sortable: false,
+            type: 'number',
+            visible: true,
+          },
+        ],
+        nameField: 'name',
+      });
+      const roleCtx = resolveBaseDataFields(roleSchema);
+      expect(resolveDropdownColumns(roleSchema, roleCtx)).toEqual([
+        { key: 'name', label: '角色名称' },
+      ]);
+    });
+
+    it('computes minimal query fields for dropdown, hydrate, and F7 modal', () => {
+      const schema = createSchema({
+        fields: [
+          ...createSchema().fields,
+          {
+            filterable: true,
+            isKey: false,
+            key: 'roles',
+            label: '角色',
+            operators: ['in'],
+            quickFilter: false,
+            sortable: false,
+            type: 'list',
+            visible: true,
+          },
+        ],
+      });
+      const ctx = resolveBaseDataFields(schema, { displayFormat: 'code-name' });
+      const cols = resolveDropdownColumns(schema, ctx);
+
+      expect(resolveDropdownQueryFields(schema, ctx, cols)).toEqual([
+        'id',
+        'name',
+        'expression',
+      ]);
+      expect(resolveHydrateFields(schema, ctx)).toEqual([
+        'id',
+        'name',
+        'expression',
+      ]);
+      expect(resolveModalQueryColumns(schema, ctx, ['roles', 'name'])).toEqual([
+        'roles',
+        'name',
+        'id',
+        'expression',
       ]);
     });
   });
 
   describe('buildDropdownQueryParams', () => {
-    it('omits blank keyword and empty filters while keeping active constraints', () => {
+    it('omits blank keyword and empty filters while keeping fields and constraints', () => {
       expect(
         buildDropdownQueryParams({
+          fields: ['id', 'name', 'name'],
           filters: [{ field: 'status', operator: 'equals', value: true }],
           keyword: '  admin ',
           pageSize: 15,
           sorts: [{ desc: false, field: 'name' }],
         }),
       ).toEqual({
+        fields: ['id', 'name'],
         filters: [{ field: 'status', operator: 'equals', value: true }],
         keyword: 'admin',
         page: 1,
@@ -254,7 +365,7 @@ describe('basedata-helpers', () => {
   });
 
   describe('hydrateBaseDataRecords', () => {
-    it('only fetches missing ids and chunks requests by 200 items', async () => {
+    it('only fetches missing ids via /basedata/{entity}/resolve in chunks of 200', async () => {
       const totalMissing = MAX_HYDRATE_CHUNK_SIZE + 5;
       const ids = Array.from({ length: totalMissing + 1 }, (_, i) =>
         String(i + 1),
@@ -264,37 +375,22 @@ describe('basedata-helpers', () => {
       ]);
 
       post.mockImplementation(async (_url, params) => {
-        const chunk = params.filters[0].value as string[];
-        return {
-          items: chunk.map((id) => ({ id, name: `Item ${id}` })),
-          total: chunk.length,
-        };
+        const chunk = params.ids as string[];
+        return chunk.map((id) => ({ id, name: `Item ${id}` }));
       });
 
-      await hydrateBaseDataRecords('role', ids, cache, 'id');
+      await hydrateBaseDataRecords('role', ids, cache, 'id', ['id', 'name']);
 
       expect(post).toHaveBeenCalledTimes(2);
-      expect(post.mock.calls[0]?.[1]).toEqual({
-        filters: [
-          {
-            field: 'id',
-            operator: 'in',
-            value: ids.slice(1, 1 + MAX_HYDRATE_CHUNK_SIZE),
-          },
-        ],
-        page: 1,
-        pageSize: MAX_HYDRATE_CHUNK_SIZE,
+      expect(post).toHaveBeenNthCalledWith(1, '/basedata/role/resolve', {
+        fields: ['id', 'name'],
+        ids: ids.slice(1, 1 + MAX_HYDRATE_CHUNK_SIZE),
+        valueField: 'id',
       });
-      expect(post.mock.calls[1]?.[1]).toEqual({
-        filters: [
-          {
-            field: 'id',
-            operator: 'in',
-            value: ids.slice(1 + MAX_HYDRATE_CHUNK_SIZE),
-          },
-        ],
-        page: 1,
-        pageSize: 5,
+      expect(post).toHaveBeenNthCalledWith(2, '/basedata/role/resolve', {
+        fields: ['id', 'name'],
+        ids: ids.slice(1 + MAX_HYDRATE_CHUNK_SIZE),
+        valueField: 'id',
       });
       expect(cache.get('1')?.name).toBe('Cached');
       expect(cache.get(String(totalMissing + 1))?.name).toBe(

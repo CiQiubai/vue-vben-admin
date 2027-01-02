@@ -1,10 +1,10 @@
 import type { BaseDataCommonProps } from './types';
 
-import type { QueryRow, QuerySchema } from '#/api';
+import type { BasedataSchema, QueryRow } from '#/api';
 
 import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue';
 
-import { queryEntityApi } from '#/api';
+import { queryBasedataOptionsApi } from '#/api';
 
 import {
   buildDropdownQueryParams,
@@ -14,10 +14,12 @@ import {
   loadBaseDataSchema,
   resolveBaseDataFields,
   resolveDropdownColumns,
+  resolveDropdownQueryFields,
+  resolveHydrateFields,
 } from './basedata-helpers';
 
 export function useBaseData(props: BaseDataCommonProps) {
-  const schema = ref<QuerySchema>();
+  const schema = ref<BasedataSchema>();
   const recordMap = reactive(new Map<string, QueryRow>());
   const options = ref<QueryRow[]>([]);
   const total = ref(0);
@@ -90,13 +92,26 @@ export function useBaseData(props: BaseDataCommonProps) {
       return;
     }
 
-    const valueField =
-      props.valueField ||
-      loadedSchema?.keyField ||
-      fieldContext.value.valueField;
+    const context = resolveBaseDataFields(loadedSchema, {
+      codeField: props.codeField,
+      displayFormat: props.displayFormat,
+      labelField: props.labelField,
+      valueField: props.valueField,
+    });
+    const fields = resolveHydrateFields(
+      loadedSchema,
+      context,
+      props.dropdownColumns,
+    );
 
     try {
-      await hydrateBaseDataRecords(props.entity, ids, recordMap, valueField);
+      await hydrateBaseDataRecords(
+        props.entity,
+        ids,
+        recordMap,
+        context.valueField,
+        fields,
+      );
     } catch {
       // 反查失败时保留 ID 兜底显示，避免中断表单渲染。
     }
@@ -128,13 +143,19 @@ export function useBaseData(props: BaseDataCommonProps) {
         return;
       }
 
+      const fields = resolveDropdownQueryFields(
+        schema.value,
+        fieldContext.value,
+        dropdownColumns.value,
+      );
       const params = buildDropdownQueryParams({
+        fields,
         filters: props.filters,
         keyword: normalizedKeyword,
         pageSize: props.dropdownPageSize ?? 10,
         sorts: props.sorts,
       });
-      const result = await queryEntityApi(props.entity, params);
+      const result = await queryBasedataOptionsApi(props.entity, params);
       if (seq !== searchSeq) {
         return;
       }
@@ -220,7 +241,15 @@ export function useBaseData(props: BaseDataCommonProps) {
   }
 
   watch(
-    () => [props.entity, props.filters, props.sorts] as const,
+    () =>
+      [
+        props.entity,
+        props.filters,
+        props.sorts,
+        props.codeField,
+        props.labelField,
+        props.dropdownColumns,
+      ] as const,
     ([nextEntity], [prevEntity]) => {
       cancelPendingSearch();
       lastSearchedKeyword = undefined;

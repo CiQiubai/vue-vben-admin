@@ -14,7 +14,8 @@ vi.mock('#/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('#/api')>();
   return {
     ...actual,
-    getQuerySchemaApi: vi.fn().mockResolvedValue({
+    getBasedataSchemaApi: vi.fn().mockResolvedValue({
+      codeField: 'userName',
       defaultColumns: ['nickName'],
       defaultSort: [{ desc: false, field: 'id' }],
       entity: 'user',
@@ -44,10 +45,12 @@ vi.mock('#/api', async (importOriginal) => {
       ],
       keyField: 'id',
       keyword: { enabled: true },
+      nameField: 'nickName',
       pageSize: { default: 20, max: 200 },
       title: '用户',
     }),
-    queryEntityApi: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+    queryBasedataOptionsApi: vi.fn().mockResolvedValue({ items: [], total: 0 }),
+    resolveBasedataApi: vi.fn().mockResolvedValue([]),
   };
 });
 

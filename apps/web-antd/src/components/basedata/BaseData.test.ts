@@ -1,4 +1,4 @@
-import type { QuerySchema } from '#/api';
+import type { BasedataSchema } from '#/api';
 
 import { createApp, h, nextTick, ref } from 'vue';
 
@@ -7,10 +7,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { clearBaseDataSchemaCache } from './basedata-helpers';
 import BaseData from './BaseData.vue';
 
-const { getQuerySchemaApi, queryEntityApi } = vi.hoisted(() => ({
-  getQuerySchemaApi: vi.fn(),
-  queryEntityApi: vi.fn(),
-}));
+const { getBasedataSchemaApi, queryBasedataOptionsApi, resolveBasedataApi } =
+  vi.hoisted(() => ({
+    getBasedataSchemaApi: vi.fn(),
+    queryBasedataOptionsApi: vi.fn(),
+    resolveBasedataApi: vi.fn(),
+  }));
 
 vi.mock('@vben/icons', () => ({
   IconifyIcon: () => h('span'),
@@ -20,13 +22,15 @@ vi.mock('#/api', async (importOriginal) => {
   const actual = await importOriginal<typeof import('#/api')>();
   return {
     ...actual,
-    getQuerySchemaApi,
-    queryEntityApi,
+    getBasedataSchemaApi,
+    queryBasedataOptionsApi,
+    resolveBasedataApi,
   };
 });
 
-const userSchema: QuerySchema = {
-  defaultColumns: ['userName', 'nickName'],
+const userSchema: BasedataSchema = {
+  codeField: 'userName',
+  defaultColumns: ['userName', 'nickName', 'email', 'roles'],
   defaultSort: [{ desc: false, field: 'id' }],
   entity: 'user',
   fields: [
@@ -63,9 +67,32 @@ const userSchema: QuerySchema = {
       type: 'text',
       visible: true,
     },
+    {
+      filterable: true,
+      isKey: false,
+      key: 'email',
+      label: '邮箱',
+      operators: ['equals', 'contains'],
+      quickFilter: false,
+      sortable: true,
+      type: 'text',
+      visible: true,
+    },
+    {
+      filterable: true,
+      isKey: false,
+      key: 'roles',
+      label: '角色',
+      operators: ['equals', 'in'],
+      quickFilter: false,
+      sortable: false,
+      type: 'list',
+      visible: true,
+    },
   ],
   keyField: 'id',
   keyword: { enabled: true },
+  nameField: 'nickName',
   pageSize: { default: 20, max: 200 },
   title: '用户',
 };
@@ -81,9 +108,10 @@ async function flush() {
 
 beforeEach(() => {
   clearBaseDataSchemaCache();
-  getQuerySchemaApi.mockReset();
-  queryEntityApi.mockReset();
-  getQuerySchemaApi.mockResolvedValue(userSchema);
+  getBasedataSchemaApi.mockReset();
+  queryBasedataOptionsApi.mockReset();
+  resolveBasedataApi.mockReset();
+  getBasedataSchemaApi.mockResolvedValue(userSchema);
 });
 
 afterEach(() => {
@@ -109,11 +137,10 @@ function queryButton(root: ParentNode, selector: string): HTMLButtonElement {
 }
 
 describe('baseData', () => {
-  it('hydrates initial ID value and formats label with code-name', async () => {
-    queryEntityApi.mockResolvedValueOnce({
-      items: [{ id: '7', nickName: '张三', userName: 'zhangsan' }],
-      total: 1,
-    });
+  it('hydrates initial ID value via resolveBasedataApi with minimal fields and formats code-name', async () => {
+    resolveBasedataApi.mockResolvedValueOnce([
+      { id: '7', nickName: '张三', userName: 'zhangsan' },
+    ]);
 
     const value = ref<string | undefined>('7');
     const container = document.createElement('div');
@@ -142,19 +169,19 @@ describe('baseData', () => {
       expect(input.value).toBe('zhangsan 张三');
     });
 
-    expect(queryEntityApi).toHaveBeenCalledWith('user', {
-      filters: [{ field: 'id', operator: 'in', value: ['7'] }],
-      page: 1,
-      pageSize: 1,
+    expect(resolveBasedataApi).toHaveBeenCalledWith('user', {
+      fields: ['id', 'nickName', 'userName'],
+      ids: ['7'],
+      valueField: 'id',
     });
   });
 
-  it('supports fuzzy search, keyboard selection, change payload, and clear', async () => {
+  it('supports fuzzy search via queryBasedataOptionsApi with minimal fields, keyboard selection, change payload, and clear', async () => {
     const records = [
       { id: '1', nickName: '管理员', userName: 'admin' },
       { id: '2', nickName: '审核员', userName: 'auditor' },
     ];
-    queryEntityApi.mockResolvedValue({
+    queryBasedataOptionsApi.mockResolvedValue({
       items: records,
       total: 2,
     });
@@ -190,7 +217,8 @@ describe('baseData', () => {
     input.value = '审';
     input.dispatchEvent(new Event('input'));
     await vi.waitFor(() => {
-      expect(queryEntityApi).toHaveBeenLastCalledWith('user', {
+      expect(queryBasedataOptionsApi).toHaveBeenLastCalledWith('user', {
+        fields: ['id', 'nickName', 'userName'],
         keyword: '审',
         page: 1,
         pageSize: 10,
@@ -241,6 +269,6 @@ describe('baseData', () => {
 
     input.dispatchEvent(new FocusEvent('focus'));
     await flush();
-    expect(queryEntityApi).not.toHaveBeenCalled();
+    expect(queryBasedataOptionsApi).not.toHaveBeenCalled();
   });
 });

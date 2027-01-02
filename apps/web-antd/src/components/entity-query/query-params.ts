@@ -163,6 +163,7 @@ export function mergeFilters(...groups: QueryFilter[][]): QueryFilter[] {
 }
 
 export function toQueryParams(options: {
+  columns?: string[];
   filters?: QueryFilter[];
   keyword?: string;
   page?: number;
@@ -190,6 +191,15 @@ export function toQueryParams(options: {
 
   if (options.sorts && options.sorts.length > 0) {
     params.sorts = options.sorts;
+  }
+
+  if (options.columns && options.columns.length > 0) {
+    const columns = [
+      ...new Set(options.columns.map((item) => item.trim()).filter(Boolean)),
+    ];
+    if (columns.length > 0) {
+      params.columns = columns;
+    }
   }
 
   return params;

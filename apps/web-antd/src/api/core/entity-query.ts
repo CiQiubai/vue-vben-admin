@@ -1,6 +1,7 @@
 import { requestClient } from '#/api/request';
 import { getCurrentLocale } from '#/locales';
 
+import { clearBasedataSchemaCache } from './basedata';
 import { normalizeId, normalizeIds } from './entity';
 
 export type QueryFieldType =
@@ -252,7 +253,7 @@ export async function getQueryConfigEntityApi(entityKey: string) {
   );
 }
 
-/** 保存实体的显示开关、多语言名称与字段配置；成功后自动失效该实体的 schema 缓存。 */
+/** 保存实体的显示开关、多语言名称与字段配置；成功后自动失效该实体的查询与基础资料 schema 缓存。 */
 export async function saveQueryConfigEntityApi(
   entityKey: string,
   data: UpdateQueryEntityConfig,
@@ -262,5 +263,6 @@ export async function saveQueryConfigEntityApi(
     data,
   );
   clearQuerySchemaCache(entityKey);
+  clearBasedataSchemaCache(entityKey);
   return result;
 }

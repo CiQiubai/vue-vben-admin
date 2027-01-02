@@ -1,7 +1,7 @@
 <script lang="ts" setup>
 import type { BaseDataDisplayFormat } from './types';
 
-import type { QueryFilter, QueryRow, QuerySchema, QuerySort } from '#/api';
+import type { BasedataSchema, QueryFilter, QueryRow, QuerySort } from '#/api';
 import type { EntityFilterState } from '#/components/entity-query/filter-expression';
 
 import { computed, defineAsyncComponent, nextTick, ref, watch } from 'vue';
@@ -12,7 +12,7 @@ import { $t } from '@vben/locales';
 import { Button, Input, message, Modal, Tag } from 'ant-design-vue';
 
 import { useVbenVxeGrid } from '#/adapter/vxe-table';
-import { queryEntityApi } from '#/api';
+import { queryBasedataApi } from '#/api';
 import {
   buildEntityFilters,
   countFilterConditions,
@@ -32,6 +32,8 @@ import {
   loadBaseDataSchema,
   normalizeIdList,
   resolveBaseDataFields,
+  resolveHydrateFields,
+  resolveModalQueryColumns,
 } from './basedata-helpers';
 
 defineOptions({ name: 'BaseDataSelectModal' });
@@ -82,7 +84,7 @@ const EntityFilterDialog = defineAsyncComponent(
   () => import('#/components/entity-query/EntityFilterDialog.vue'),
 );
 
-const schema = ref<QuerySchema>();
+const schema = ref<BasedataSchema>();
 const keyword = ref('');
 const keywordInputRef = ref<any>();
 const applied = ref<EntityFilterState>(createDefaultFilterState());
@@ -372,7 +374,17 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
             sorts = props.sorts;
           }
 
+          const visibleColumns = applied.value.columns
+            .filter((column) => column.visible)
+            .map((column) => column.key);
+          const columns = resolveModalQueryColumns(
+            schema.value,
+            fieldContext.value,
+            visibleColumns,
+          );
+
           const params = toQueryParams({
+            columns,
             filters: mergeFilters(props.filters ?? [], entityFilters.value),
             keyword: keyword.value,
             page: page?.currentPage,
@@ -381,7 +393,7 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
             sorts,
           });
 
-          const result = await queryEntityApi(props.entity, params);
+          const result = await queryBasedataApi(props.entity, params);
           currentPageRows.value = result.items;
 
           // 把当前页命中的已选记录刷新进草稿缓存，确保展示文案最新。
@@ -428,7 +440,13 @@ async function initializeModal() {
   schema.value = loaded;
   applied.value = createDefaultFilterState(loaded);
 
-  const keyField = props.valueField || loaded.keyField || 'id';
+  const resolvedContext = resolveBaseDataFields(loaded, {
+    codeField: props.codeField,
+    displayFormat: props.displayFormat,
+    labelField: props.labelField,
+    valueField: props.valueField,
+  });
+  const keyField = resolvedContext.valueField;
   const initialIds = normalizeIdList(props.selectedIds);
   const initialIdSet = new Set(initialIds);
   const initialMap = new Map<string, QueryRow>();
@@ -441,8 +459,15 @@ async function initializeModal() {
 
   setDraftSelection(initialIds, initialMap);
 
+  const hydrateFields = resolveHydrateFields(loaded, resolvedContext);
   const hydrateTask = initialIds.some((id) => !initialMap.has(id))
-    ? hydrateBaseDataRecords(props.entity, initialIds, initialMap, keyField)
+    ? hydrateBaseDataRecords(
+        props.entity,
+        initialIds,
+        initialMap,
+        keyField,
+        hydrateFields,
+      )
         .then(() => {
           setDraftSelection(initialIds, new Map(initialMap));
         })
@@ -557,6 +582,7 @@ function handleConfirm() {
 
         <Button
           :type="filterCount > 0 ? 'primary' : 'default'"
+          data-testid="basedata-modal-filter"
           @click="openFilterDialog"
         >
           <IconifyIcon icon="lucide:filter" class="mr-1 size-3.5" />

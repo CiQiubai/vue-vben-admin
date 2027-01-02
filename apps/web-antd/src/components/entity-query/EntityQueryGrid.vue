@@ -19,7 +19,11 @@ import {
   createDefaultFilterState,
 } from './filter-expression';
 import { loadFilterState, saveFilterState } from './filter-state-storage';
-import { buildEntityGridColumns } from './grid-columns';
+import {
+  buildEntityGridColumns,
+  resolveGridQueryColumns,
+  syncColumnsFromGrid,
+} from './grid-columns';
 import {
   buildQuickFilters,
   normalizeSort,
@@ -31,6 +35,7 @@ defineOptions({ name: 'EntityQueryGrid' });
 const props = defineProps<{
   entity: string;
   pageSize?: number;
+  requiredColumns?: string[];
   title?: string;
 }>();
 
@@ -43,6 +48,7 @@ const schema = ref<QuerySchema>();
 const dialogMounted = ref(false);
 const dialogOpen = ref(false);
 const applied = ref<EntityFilterState>(createDefaultFilterState());
+const loadedColumns = ref<Set<string>>(new Set());
 
 const tableTitle = computed(() => props.title ?? schema.value?.title ?? '');
 
@@ -59,6 +65,37 @@ const filterCount = computed(() => countFilterConditions(entityFilters.value));
 const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
   formOptions: {
     schema: [],
+  },
+  gridEvents: {
+    custom: ({ $table, type }: any) => {
+      if (!schema.value || (type !== 'confirm' && type !== 'reset')) {
+        return;
+      }
+
+      const tableColumns = $table?.getTableColumn?.()?.collectColumn ?? [];
+      if (tableColumns.length === 0) {
+        return;
+      }
+
+      const nextColumns = syncColumnsFromGrid(
+        applied.value.columns,
+        tableColumns,
+      );
+      applied.value = {
+        ...applied.value,
+        columns: nextColumns,
+      };
+      saveFilterState(props.entity, applied.value);
+
+      const requiredNow = resolveGridQueryColumns(
+        schema.value,
+        nextColumns,
+        props.requiredColumns,
+      );
+      if (requiredNow.some((key) => !loadedColumns.value.has(key))) {
+        void gridApi.query();
+      }
+    },
   },
   gridOptions: {
     columns: [],
@@ -85,7 +122,14 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
                   field: item.field,
                 }));
 
+          const columns = resolveGridQueryColumns(
+            schema.value,
+            applied.value.columns,
+            props.requiredColumns,
+          );
+
           const params = toQueryParams({
+            columns,
             filters: entityFilters.value,
             keyword: formValues?.keyword,
             page: page?.currentPage,
@@ -95,7 +139,9 @@ const [Grid, gridApi] = useVbenVxeGrid<QueryRow>({
             sorts,
           });
 
-          return await queryEntityApi(props.entity, params);
+          const result = await queryEntityApi(props.entity, params);
+          loadedColumns.value = new Set(columns);
+          return result;
         },
       },
     },
@@ -257,6 +303,7 @@ function refreshGrid() {
             <slot name="toolbar-tools"></slot>
             <Button
               :type="filterCount > 0 ? 'primary' : 'default'"
+              data-testid="entity-query-filter"
               @click="openFilterDialog"
             >
               {{ $t('page.entityQuery.filters') }}

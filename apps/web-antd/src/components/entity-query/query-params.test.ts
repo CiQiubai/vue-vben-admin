@@ -158,6 +158,15 @@ describe('toQueryParams', () => {
     const params = toQueryParams({ filters: [], page: 1, pageSize: 10 });
     expect(params.filters).toBeUndefined();
   });
+
+  it('deduplicates and includes columns when provided', () => {
+    const params = toQueryParams({
+      columns: [' name ', 'id', 'name', '  '],
+      page: 1,
+      pageSize: 20,
+    });
+    expect(params.columns).toEqual(['name', 'id']);
+  });
 });
 
 describe('resolveDefaultColumns', () => {

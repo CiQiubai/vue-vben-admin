@@ -29,7 +29,7 @@ const router = useRouter();
 function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
   Modal.confirm({
     cancelText: $t('common.cancel'),
-    content: $t(props.deleteConfirmKey, [row[props.labelField]]),
+    content: $t(props.deleteConfirmKey, [row[props.labelField] ?? row.id]),
     okText: $t('common.confirm'),
     title: $t('common.confirm-title'),
     onOk: async () => {
@@ -43,7 +43,11 @@ function handleDelete(row: QueryRow, refresh: () => Promise<unknown>) {
 
 <template>
   <Page auto-content-height>
-    <EntityQueryGrid :entity="entity" :title="title">
+    <EntityQueryGrid
+      :entity="entity"
+      :required-columns="[labelField]"
+      :title="title"
+    >
       <template #toolbar-tools>
         <Button
           v-access:code="`entity:${entity}:add`"
