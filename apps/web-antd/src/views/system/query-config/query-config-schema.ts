@@ -2,6 +2,7 @@ import type {
   QueryEntityConfigItem,
   QueryLanguageName,
   UpdateQueryEntityConfig,
+  UpdateQueryFieldConfig,
 } from '#/api';
 
 import { getCurrentLocale, SUPPORTED_LOCALES } from '#/locales';
@@ -17,6 +18,7 @@ export interface FieldFormState {
   isKey: boolean;
   key: string;
   label: string;
+  nameEditable: boolean;
   names: LanguageValues;
   /** 引用子列的父字段键；本体字段为空 */
   parentKey?: string;
@@ -50,6 +52,7 @@ function toFieldFormState(
     isKey: field.isKey,
     key: field.key,
     label: field.label,
+    nameEditable: field.nameEditable,
     names: toLanguageValues(field.languages),
     parentKey: field.parentKey,
     showInQuery: field.showInQuery,
@@ -78,37 +81,97 @@ export function createListConfigFormState(
   };
 }
 
-/** 语言值转请求体：只提交受支持语言，空白名称丢弃 */
-export function toLanguagePayload(names: LanguageValues): QueryLanguageName[] {
-  return SUPPORTED_LOCALES.map((language) => ({
-    language,
-    name: (names[language] ?? '').trim(),
-  })).filter((item) => item.name.length > 0);
+/** 对比当前语言值与初始值，仅返回发生变化的受支持语言；无变化返回 undefined */
+export function diffLanguagePayload(
+  current: LanguageValues,
+  initial: LanguageValues,
+): QueryLanguageName[] | undefined {
+  const changes: QueryLanguageName[] = [];
+  for (const language of SUPPORTED_LOCALES) {
+    const next = (current[language] ?? '').trim();
+    const prev = (initial[language] ?? '').trim();
+    if (next !== prev) {
+      changes.push({ language, name: next });
+    }
+  }
+  return changes.length > 0 ? changes : undefined;
 }
 
-/** 实体配置页：只提交实体名称与字段名称 */
+/** 实体配置页增量提交：仅包含发生变化的实体名称与可编辑字段名称；无变更返回 null */
 export function toEntityPayload(
   state: EntityFormState,
-): UpdateQueryEntityConfig {
+  initial: EntityFormState,
+): null | UpdateQueryEntityConfig {
+  const initialFields = new Map(
+    initial.fields.map((field) => [field.key, field]),
+  );
+
+  const languages = diffLanguagePayload(state.names, initial.names);
+  const fields: UpdateQueryFieldConfig[] = [];
+
+  for (const field of state.fields) {
+    if (!field.nameEditable) {
+      continue;
+    }
+
+    const base = initialFields.get(field.key);
+    const fieldLanguages = diffLanguagePayload(field.names, base?.names ?? {});
+    if (fieldLanguages) {
+      fields.push({ key: field.key, languages: fieldLanguages });
+    }
+  }
+
+  if (!languages && fields.length === 0) {
+    return null;
+  }
+
   return {
-    fields: state.fields.map((field) => ({
-      key: field.key,
-      languages: toLanguagePayload(field.names),
-    })),
-    languages: toLanguagePayload(state.names),
+    ...(fields.length > 0 ? { fields } : {}),
+    ...(languages ? { languages } : {}),
   };
 }
 
-/** 列表配置：提交字段名称、显示在查询与列表默认显示 */
+/** 列表配置页增量提交：仅包含发生变化的字段及其发生变化的属性；无变更返回 null */
 export function toListConfigPayload(
   state: ListConfigFormState,
-): UpdateQueryEntityConfig {
-  return {
-    fields: state.fields.map((field) => ({
-      defaultColumn: field.defaultColumn,
-      key: field.key,
-      languages: toLanguagePayload(field.names),
-      showInQuery: field.showInQuery,
-    })),
-  };
+  initial: ListConfigFormState,
+): null | UpdateQueryEntityConfig {
+  const initialFields = new Map(
+    initial.fields.map((field) => [field.key, field]),
+  );
+
+  const fields: UpdateQueryFieldConfig[] = [];
+
+  for (const field of state.fields) {
+    const base = initialFields.get(field.key);
+    const patch: UpdateQueryFieldConfig = { key: field.key };
+    let changed = false;
+
+    if (!base || field.showInQuery !== base.showInQuery) {
+      patch.showInQuery = field.showInQuery;
+      changed = true;
+    }
+
+    if (!base || field.defaultColumn !== base.defaultColumn) {
+      patch.defaultColumn = field.defaultColumn;
+      changed = true;
+    }
+
+    if (field.nameEditable) {
+      const fieldLanguages = diffLanguagePayload(
+        field.names,
+        base?.names ?? {},
+      );
+      if (fieldLanguages) {
+        patch.languages = fieldLanguages;
+        changed = true;
+      }
+    }
+
+    if (changed) {
+      fields.push(patch);
+    }
+  }
+
+  return fields.length > 0 ? { fields } : null;
 }

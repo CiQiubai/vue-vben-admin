@@ -112,6 +112,8 @@ export interface QueryFieldConfigItem {
   key: string;
   label: string;
   languages: QueryLanguageName[];
+  /** 是否允许修改显示名（主键、引用子列与计算字段为只读） */
+  nameEditable: boolean;
   /** 引用子列的父字段键；本体字段为空 */
   parentKey?: string;
   showInQuery: boolean;

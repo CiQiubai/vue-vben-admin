@@ -36,10 +36,16 @@ const { setTabTitle } = useTabs();
 
 const entityKey = String(route.params.entityKey ?? '');
 const entity = ref<QueryEntityConfigItem>();
+const initialForm = ref<EntityFormState>({ fields: [], names: {} });
 const form = ref<EntityFormState>({ fields: [], names: {} });
 const loading = ref(true);
 const loadFailed = ref(false);
 const saving = ref(false);
+
+const pendingPayload = computed(() =>
+  toEntityPayload(form.value, initialForm.value),
+);
+const hasChanges = computed(() => pendingPayload.value !== null);
 
 const tabTitle = computed(
   () =>
@@ -71,6 +77,7 @@ async function load() {
   try {
     const found = await getQueryConfigEntityApi(entityKey);
     entity.value = found;
+    initialForm.value = createEntityFormState(found);
     form.value = createEntityFormState(found);
   } catch {
     loadFailed.value = true;
@@ -80,7 +87,7 @@ async function load() {
 }
 
 async function save() {
-  if (!entity.value) {
+  if (!entity.value || !pendingPayload.value) {
     return;
   }
 
@@ -88,7 +95,7 @@ async function save() {
   try {
     await saveQueryConfigEntityApi(
       entity.value.entityKey,
-      toEntityPayload(form.value),
+      pendingPayload.value,
     );
     message.success($t('page.system.queryConfig.saveSuccess'));
     await load();
@@ -150,10 +157,14 @@ async function save() {
                 </template>
                 <template v-else-if="column.key === 'name'">
                   <Input
+                    v-if="record.nameEditable"
                     v-model:value="record.names[language]"
                     :placeholder="record.label"
                     size="small"
                   />
+                  <span v-else class="text-muted-foreground">
+                    {{ record.label }}
+                  </span>
                 </template>
               </template>
             </Table>
@@ -161,7 +172,7 @@ async function save() {
 
           <div class="flex justify-end">
             <Button
-              :disabled="loading"
+              :disabled="loading || !hasChanges"
               :loading="saving"
               type="primary"
               @click="save"
